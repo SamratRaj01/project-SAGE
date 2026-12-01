@@ -1,0 +1,101 @@
+# SustainCheck
+
+Checks sustainability claims in SNHU drafts against approved SNHU reports.
+See `docs/Business Proposal.pdf` and `docs/Technical Proposal.pdf` for the full plan.
+
+**Current status: MVP, retrieval only.** Reports are parsed, chunked, embedded and searchable.
+Claim extraction, verdicts and the web interface come next. Nothing is optimised yet: no facts
+table, no hybrid search and no reranker.
+
+```
+PDF ──Docling──▶ markdown ──tiktoken──▶ chunks ──Qwen3-Embedding──▶ ChromaDB ◀── query
+     (cached JSON)          (500 tok, 50 overlap)                    (cosine)
+```
+
+## Setup
+
+Requires Python 3.11+.
+
+```bash
+make setup                 # creates .venv, installs the package + dev tools, copies .env.example -> .env
+source .venv/bin/activate
+```
+
+> **Paths containing `:`** (for example `Applied AI:ML`) break `python -m venv`. Put the venv
+> somewhere else: `make setup VENV=~/.venvs/project-facts`, then
+> `source ~/.venvs/project-facts/bin/activate`.
+
+Without `make`:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+cp .env.example .env
+```
+
+The first `ingest` or `search` downloads the embedding model (~1.2 GB) from Hugging Face.
+
+## Usage
+
+Put report PDFs in `data/raw/`. A cached Docling JSON with the same name in `data/processed/`
+is reused, so parsing doesn't run again.
+
+```bash
+sustaincheck ingest                          # build the library from every report in data/raw
+sustaincheck ingest data/raw/X.pdf --force   # re-parse and re-embed one report
+sustaincheck search "What STARS rating did SNHU receive?" -k 5
+sustaincheck eval                            # retrieval health checks
+sustaincheck config                          # print the resolved settings
+```
+
+`python -m sustaincheck ...` works the same as `sustaincheck ...`.
+
+## Configuration
+
+| File | In git? | What goes there |
+|---|---|---|
+| `config/settings.yaml` | yes | Shared pipeline settings: paths, chunk size, model, collection |
+| `.env` | **no** | Your machine: device, log level, and later API keys |
+| `.env.example` | yes | Template for `.env` |
+
+Precedence: environment variables > `.env` > `settings.yaml` > code defaults.
+Any YAML key can be overridden as `SUSTAINCHECK_<SECTION>__<KEY>`, e.g. `SUSTAINCHECK_EMBEDDING__DEVICE=cpu`.
+Code reads settings only through `sustaincheck.config.get_settings()`.
+
+## Project layout
+
+```
+config/settings.yaml          shared settings
+data/
+  raw/                        source PDFs            (git-ignored)
+  processed/                  cached Docling JSON    (git-ignored)
+  vector_db/                  ChromaDB files         (git-ignored)
+docs/                         proposals
+notebooks/                    exploration; the original MVP notebook
+src/sustaincheck/
+  config.py                   settings (YAML + .env + env vars)
+  schemas.py                  shared data shapes: Chunk, SearchResult, IngestResult
+  factory.py                  builds components from settings (the one place to swap implementations)
+  cli.py                      `sustaincheck` command
+  ingestion/parser.py         PDF -> Docling doc (cached) -> markdown
+  ingestion/chunker.py        markdown -> token chunks
+  embeddings/embedder.py      text -> vectors (handles Qwen3 query prompt)
+  store/chroma_store.py       persist + search vectors
+  retrieval/retriever.py      query -> top-k chunks
+  pipelines/build_library.py  Pipeline 1: reports -> library
+  evaluation/retrieval_checks.py  sanity, self-retrieval and relevance-gap checks
+tests/                        fast unit tests (fake embedder, no model download)
+```
+
+## Working on it as a team
+
+- **One module per concern.** Each stage only talks to the next one through `schemas.py` types,
+  so people can work on different folders without conflicts.
+- **Swap implementations in `factory.py`.** For example, sqlite-vec replaces Chroma by adding
+  `store/sqlite_store.py` with the same methods and changing `build_store`.
+- **New stages get their own package.** Planned: `claims/` (claim extraction), `verification/`
+  (verdicts), `llm/` (provider interface), `api/` (web server), and `pipelines/check_draft.py`.
+- **Before pushing:** `make lint test`.
+- **Data stays out of git.** Internal reports may be confidential. Share them through the team
+  drive and drop them into `data/raw/`.
+- **Notebooks are for exploration.** Move working code into `src/` and import it from there.

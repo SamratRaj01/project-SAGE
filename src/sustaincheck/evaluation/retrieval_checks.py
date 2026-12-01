@@ -1,0 +1,93 @@
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+
+import numpy as np
+
+from sustaincheck.retrieval.retriever import Retriever
+
+
+@dataclass
+class SanityReport:
+    num_vectors: int
+    dimension: int
+    mean_pairwise_cosine: float
+    max_pairwise_cosine: float
+    warnings: list[str]
+
+
+def sanity_check(retriever: Retriever, source: str) -> SanityReport:
+    _, _, vecs = retriever.store.get_embeddings(source)
+    if len(vecs) == 0:
+        raise AssertionError(f"No vectors stored for {source}. Run `sustaincheck ingest` first.")
+    expected_dim = retriever.embedder.dimension
+    if vecs.shape[1] != expected_dim:
+        raise AssertionError(f"Bad dimension {vecs.shape[1]}, model gives {expected_dim}")
+    if np.isnan(vecs).any():
+        raise AssertionError("NaNs in stored embeddings")
+    norms = np.linalg.norm(vecs, axis=1)
+    # fp16/bf16 models give norms like 0.998-1.004
+    if not np.allclose(norms, 1.0, atol=1e-2):
+        raise AssertionError(
+            f"Vectors not normalised (min {norms.min():.3f}, max {norms.max():.3f})"
+        )
+
+    warnings: list[str] = []
+    mean_sim = max_sim = 0.0
+    if len(vecs) > 1:
+        sim = vecs @ vecs.T
+        off_diag = sim[~np.eye(len(vecs), dtype=bool)]
+        mean_sim, max_sim = float(off_diag.mean()), float(off_diag.max())
+        if mean_sim > 0.95:
+            warnings.append("Chunks are almost identical to each other; check the input text.")
+    return SanityReport(len(vecs), vecs.shape[1], mean_sim, max_sim, warnings)
+
+
+@dataclass
+class SelfRetrievalReport:
+    sample_size: int
+    top1: float
+    top3: float
+
+
+def self_retrieval(
+    retriever: Retriever, source: str, sample_size: int = 20, seed: int = 0
+) -> SelfRetrievalReport:
+    """A ~30-word snippet from chunk N should retrieve chunk N. Expect top-3 near 100%."""
+    ids, texts, _ = retriever.store.get_embeddings(source)
+    rng = random.Random(seed)
+    sample = rng.sample(range(len(ids)), k=min(sample_size, len(ids)))
+    top1 = top3 = 0
+    for i in sample:
+        words = texts[i].split()
+        mid = len(words) // 2
+        probe = " ".join(words[max(0, mid - 15) : mid + 15])
+        hit_ids = [r.id for r in retriever.search(probe, k=3, source=source)]
+        top1 += hit_ids[0] == ids[i]
+        top3 += ids[i] in hit_ids
+    n = len(sample)
+    return SelfRetrievalReport(n, top1 / n, top3 / n)
+
+
+@dataclass
+class RelevanceGapReport:
+    relevant_query: str
+    unrelated_query: str
+    relevant_score: float
+    unrelated_score: float
+
+    @property
+    def gap(self) -> float:
+        return self.relevant_score - self.unrelated_score
+
+
+def relevance_gap(
+    retriever: Retriever,
+    source: str,
+    relevant_query: str = "What STARS rating and score did SNHU receive?",
+    unrelated_query: str = "How do I bake sourdough bread at home?",
+) -> RelevanceGapReport:
+    rel = retriever.search(relevant_query, k=1, source=source)[0].score
+    unr = retriever.search(unrelated_query, k=1, source=source)[0].score
+    return RelevanceGapReport(relevant_query, unrelated_query, rel, unr)

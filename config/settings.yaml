@@ -1,0 +1,31 @@
+# Shared settings (committed). Machine-specific values go in .env.
+# Override any key with SUSTAINCHECK_<SECTION>__<KEY>, e.g. SUSTAINCHECK_EMBEDDING__DEVICE=cpu
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  vector_db_dir: data/vector_db
+
+ingestion:
+  force_rebuild: false
+
+chunking:
+  max_tokens: 500
+  overlap: 50
+  encoding: cl100k_base
+
+embedding:
+  model_name: Qwen/Qwen3-Embedding-0.6B
+  batch_size: 16
+  device: null            # null = auto (cuda > mps > cpu)
+  query_prompt_name: query
+
+vector_store:
+  collection: snhu_reports
+  distance: cosine
+
+retrieval:
+  top_k: 5
+
+logging:
+  level: INFO

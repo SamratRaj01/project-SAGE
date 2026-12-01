@@ -1,0 +1,88 @@
+from __future__ import annotations
+
+import logging
+from collections.abc import Sequence
+from pathlib import Path
+
+import chromadb
+import numpy as np
+
+from sustaincheck.schemas import Chunk, SearchResult
+
+logger = logging.getLogger(__name__)
+
+
+class ChromaVectorStore:
+    def __init__(self, path: Path, collection: str, distance: str = "cosine") -> None:
+        path.mkdir(parents=True, exist_ok=True)
+        self._client = chromadb.PersistentClient(path=str(path))
+        self._collection = self._client.get_or_create_collection(
+            name=collection, metadata={"hnsw:space": distance}
+        )
+        self.distance = distance
+
+    def count(self) -> int:
+        return self._collection.count()
+
+    def get_ids(self, source: str) -> list[str]:
+        return self._collection.get(where={"source": source}, include=[])["ids"]
+
+    def list_sources(self) -> list[str]:
+        metadatas = self._collection.get(include=["metadatas"])["metadatas"] or []
+        return sorted({m["source"] for m in metadatas if m and "source" in m})
+
+    def get_embeddings(self, source: str) -> tuple[list[str], list[str], np.ndarray]:
+        got = self._collection.get(where={"source": source}, include=["embeddings", "documents"])
+        return got["ids"], got["documents"], np.asarray(got["embeddings"])
+
+    def replace_source(self, chunks: Sequence[Chunk], embeddings: np.ndarray) -> None:
+        if len(chunks) != len(embeddings):
+            raise ValueError("chunks and embeddings must have the same length")
+        sources = {c.source for c in chunks}
+        if len(sources) != 1:
+            raise ValueError(f"replace_source expects chunks from one source, got {sources}")
+        source = sources.pop()
+
+        # delete first so a shorter re-chunk leaves no stale chunks
+        existing = self.get_ids(source)
+        if existing:
+            logger.info("Removing %d old chunks for %s", len(existing), source)
+            self._collection.delete(ids=existing)
+
+        self._collection.upsert(
+            ids=[c.id for c in chunks],
+            embeddings=np.asarray(embeddings).tolist(),
+            documents=[c.text for c in chunks],
+            metadatas=[c.metadata() for c in chunks],
+        )
+        logger.info("Stored %d chunks for %s", len(chunks), source)
+
+    def query(
+        self, embedding: np.ndarray, k: int = 5, source: str | None = None
+    ) -> list[SearchResult]:
+        res = self._collection.query(
+            query_embeddings=[np.asarray(embedding).tolist()],
+            n_results=k,
+            where={"source": source} if source else None,
+            include=["documents", "metadatas", "distances"],
+        )
+        return [
+            SearchResult(
+                id=id_,
+                text=text,
+                source=meta["source"],
+                chunk_index=meta["chunk_index"],
+                score=self._to_similarity(dist),
+            )
+            for id_, text, meta, dist in zip(
+                res["ids"][0],
+                res["documents"][0],
+                res["metadatas"][0],
+                res["distances"][0],
+                strict=True,
+            )
+        ]
+
+    def _to_similarity(self, distance: float) -> float:
+        # chroma cosine distance = 1 - similarity
+        return 1.0 - distance if self.distance == "cosine" else -distance
