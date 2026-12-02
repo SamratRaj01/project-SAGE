@@ -1,7 +1,8 @@
 # SustainCheck
 
 Checks sustainability claims in SNHU drafts against approved SNHU reports.
-See `docs/Business Proposal.pdf` and `docs/Technical Proposal.pdf` for the full plan.
+Plan: `docs/PROJECT_PLAN.md` · Status: `docs/PROGRESS.md` · Why things are the way they are: `docs/DECISIONS.md`.
+Conventions for contributors and Claude Code: `CLAUDE.md`.
 
 **Current status: MVP, retrieval only.** Reports are parsed, chunked, embedded and searchable.
 Claim extraction, verdicts and the web interface come next. Nothing is optimised yet: no facts
@@ -21,11 +22,11 @@ make setup                 # creates .venv, installs the package + dev tools, co
 source .venv/bin/activate
 ```
 
-> **Paths containing `:`** (for example `Applied AI:ML`) break `python -m venv`. Put the venv
-> somewhere else: `make setup VENV=~/.venvs/project-facts`, then
-> `source ~/.venvs/project-facts/bin/activate`.
+If the repo path contains `:`, `python -m venv` refuses it. `make setup` then creates the venv at
+`~/.venvs/sustaincheck` and links `.venv` to it, so the commands above stay the same. To put the
+venv somewhere else, pass `VENV=<path>` to `make`.
 
-Without `make`:
+Without `make` (path without `:`):
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -46,6 +47,15 @@ sustaincheck ingest data/raw/X.pdf --force   # re-parse and re-embed one report
 sustaincheck search "What STARS rating did SNHU receive?" -k 5
 sustaincheck eval                            # retrieval health checks
 sustaincheck config                          # print the resolved settings
+sustaincheck serve                           # web API on http://127.0.0.1:8000 (or `make serve`)
+```
+
+`serve` loads the model once and keeps it in memory, so each search takes milliseconds. Every
+CLI `search` reloads it. Try the endpoints at http://127.0.0.1:8000/docs:
+
+```bash
+curl -X POST localhost:8000/search -H 'content-type: application/json' \
+     -d '{"query": "What STARS rating did SNHU receive?", "k": 3}'
 ```
 
 `python -m sustaincheck ...` works the same as `sustaincheck ...`.
@@ -70,7 +80,7 @@ data/
   raw/                        source PDFs            (git-ignored)
   processed/                  cached Docling JSON    (git-ignored)
   vector_db/                  ChromaDB files         (git-ignored)
-docs/                         proposals
+docs/                         proposals, plan, progress log, decision log
 notebooks/                    exploration; the original MVP notebook
 src/sustaincheck/
   config.py                   settings (YAML + .env + env vars)
@@ -84,6 +94,7 @@ src/sustaincheck/
   retrieval/retriever.py      query -> top-k chunks
   pipelines/build_library.py  Pipeline 1: reports -> library
   evaluation/retrieval_checks.py  sanity, self-retrieval and relevance-gap checks
+  api/app.py                  FastAPI app: /health, /search (later /check)
 tests/                        fast unit tests (fake embedder, no model download)
 ```
 
@@ -94,7 +105,8 @@ tests/                        fast unit tests (fake embedder, no model download)
 - **Swap implementations in `factory.py`.** For example, sqlite-vec replaces Chroma by adding
   `store/sqlite_store.py` with the same methods and changing `build_store`.
 - **New stages get their own package.** Planned: `claims/` (claim extraction), `verification/`
-  (verdicts), `llm/` (provider interface), `api/` (web server), and `pipelines/check_draft.py`.
+  (verdicts), `llm/` (provider interface) and `pipelines/check_draft.py`. `api/` exists with `/search`;
+  `/check` gets added when Pipeline 2 works.
 - **Before pushing:** `make lint test`.
 - **Data stays out of git.** Internal reports may be confidential. Share them through the team
   drive and drop them into `data/raw/`.

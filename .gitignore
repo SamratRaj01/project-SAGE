@@ -1,5 +1,7 @@
 # --- secrets / local config ---
 .env
+CLAUDE.local.md
+.claude/settings.local.json
 .env.*
 !.env.example
 
@@ -15,7 +17,7 @@ __pycache__/
 *.egg-info/
 build/
 dist/
-.venv/
+.venv
 venv/
 .pytest_cache/
 .ruff_cache/

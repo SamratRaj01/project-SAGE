@@ -27,5 +27,9 @@ vector_store:
 retrieval:
   top_k: 5
 
+api:
+  host: 127.0.0.1         # 0.0.0.0 to reach it from other machines
+  port: 8000
+
 logging:
   level: INFO

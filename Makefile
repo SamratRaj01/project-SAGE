@@ -1,11 +1,16 @@
-# venv refuses paths containing ':' — use e.g. `make setup VENV=~/.venvs/project-facts`
+# python -m venv refuses paths containing ':', so there the venv lives in ~/.venvs and .venv links to it
+ifneq (,$(findstring :,$(CURDIR)))
+VENV ?= $(HOME)/.venvs/sustaincheck
+else
 VENV ?= .venv
+endif
 PY := $(VENV)/bin/python
 
-.PHONY: setup test lint format ingest eval
+.PHONY: setup test lint format ingest eval serve
 
 setup:
-	python3 -m venv $(VENV)
+	python3 -m venv "$(VENV)"
+	@if [ "$(VENV)" != .venv ] && [ ! -e .venv ]; then ln -s "$(VENV)" .venv; fi
 	$(PY) -m pip install --upgrade pip
 	$(PY) -m pip install -e ".[dev]"
 	@test -f .env || cp .env.example .env
@@ -25,3 +30,6 @@ ingest:
 
 eval:
 	$(PY) -m sustaincheck eval
+
+serve:
+	$(PY) -m sustaincheck serve

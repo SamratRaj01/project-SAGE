@@ -75,6 +75,20 @@ def search(
         typer.echo(f"\n#{rank} [{r.score:.3f}] {r.id}\n{text}")
 
 
+@app.command()
+def serve(
+    host: Annotated[str | None, typer.Option(help="Override api.host from config.")] = None,
+    port: Annotated[int | None, typer.Option(help="Override api.port from config.")] = None,
+) -> None:
+    """Start the web API. Loads the model once, then answers requests (docs at /docs)."""
+    import uvicorn
+
+    from sustaincheck.api.app import create_app
+
+    cfg = get_settings().api
+    uvicorn.run(create_app(), host=host or cfg.host, port=port or cfg.port)
+
+
 @app.command(name="eval")
 def evaluate(
     source: Annotated[

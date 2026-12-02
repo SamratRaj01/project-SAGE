@@ -70,6 +70,11 @@ class RetrievalConfig(BaseModel):
     top_k: int = Field(5, gt=0)
 
 
+class ApiConfig(BaseModel):
+    host: str = "127.0.0.1"
+    port: int = Field(8000, gt=0, lt=65536)
+
+
 class LoggingConfig(BaseModel):
     level: str = "INFO"
 
@@ -92,6 +97,7 @@ class Settings(BaseSettings):
     embedding: EmbeddingConfig = EmbeddingConfig()
     vector_store: VectorStoreConfig = VectorStoreConfig()
     retrieval: RetrievalConfig = RetrievalConfig()
+    api: ApiConfig = ApiConfig()
     logging: LoggingConfig = LoggingConfig()
 
     @classmethod
