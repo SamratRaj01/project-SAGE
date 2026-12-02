@@ -29,12 +29,14 @@ class PathsConfig(BaseModel):
     raw_dir: Path = Path("data/raw")
     processed_dir: Path = Path("data/processed")
     vector_db_dir: Path = Path("data/vector_db")
+    eval_questions: Path = Path("config/eval_questions.yaml")
 
     @model_validator(mode="after")
     def _make_absolute(self) -> PathsConfig:
         self.raw_dir = _resolve(self.raw_dir)
         self.processed_dir = _resolve(self.processed_dir)
         self.vector_db_dir = _resolve(self.vector_db_dir)
+        self.eval_questions = _resolve(self.eval_questions)
         return self
 
 
@@ -43,15 +45,9 @@ class IngestionConfig(BaseModel):
 
 
 class ChunkingConfig(BaseModel):
-    max_tokens: int = Field(500, gt=0)
-    overlap: int = Field(50, ge=0)
-    encoding: str = "cl100k_base"
-
-    @model_validator(mode="after")
-    def _overlap_smaller_than_chunk(self) -> ChunkingConfig:
-        if self.overlap >= self.max_tokens:
-            raise ValueError("chunking.overlap must be smaller than chunking.max_tokens")
-        return self
+    max_tokens: int = Field(256, gt=0)
+    tokenizer: str | None = None
+    pack: bool = True
 
 
 class EmbeddingConfig(BaseModel):

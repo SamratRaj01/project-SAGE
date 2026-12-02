@@ -1,6 +1,5 @@
 import pytest
 
-from sustaincheck.ingestion.chunker import build_chunks
 from sustaincheck.schemas import Chunk
 
 
@@ -36,7 +35,7 @@ def test_replace_source_rejects_mixed_sources(store, fake_embedder):
 
 
 def test_exact_text_is_top_hit(retriever, store, fake_embedder):
-    chunks = build_chunks(" ".join(f"w{i}" for i in range(1000)), "r", max_tokens=50, overlap=5)
+    chunks = _chunks("r", 20)
     store.replace_source(chunks, fake_embedder.embed_documents([c.text for c in chunks]))
 
     target = chunks[3]

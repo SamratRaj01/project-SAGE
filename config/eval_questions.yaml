@@ -1,0 +1,37 @@
+# Known-answer questions for `sustaincheck eval`, grouped by source id (PDF stem).
+# A question counts as answered when `answer` appears verbatim in a retrieved chunk,
+# so use the value exactly as the report prints it.
+
+SNHU_STARS_2026:
+  - question: What overall STARS score did SNHU get?
+    answer: "53.98"
+  - question: When was SNHU's STARS report submitted?
+    answer: "Feb. 26, 2026"
+  - question: How many full-time equivalent students does SNHU enroll?
+    answer: "249,831"
+  - question: How many full-time equivalent employees does SNHU have?
+    answer: "4,878"
+  - question: What percentage of SNHU students live in campus housing?
+    answer: "0.56"
+  - question: What percentage of students study exclusively through distance education?
+    answer: "96.15"
+  - question: What percentage of academic departments offer sustainability courses?
+    answer: "82.758"
+  - question: What share of undergraduate qualifications have sustainability-focused learning requirements?
+    answer: "4.104"
+  - question: How much potable water does SNHU use per year?
+    answer: "4,151,402,773"
+  - question: What is SNHU's potable water use per person?
+    answer: "16,298.6"
+  - question: What was SNHU's total electricity consumption?
+    answer: "12,886.625"
+  - question: What is SNHU's total annual energy consumption?
+    answer: "27,252.345"
+  - question: What percentage of SNHU's energy comes from renewable sources?
+    answer: "0.2003864"
+  - question: What percentage of electricity is from on-site or certified renewable sources?
+    answer: "0.42377"
+  - question: How much Scope 1 emissions come from stationary combustion?
+    answer: "2,670.08"
+  - question: What are SNHU's market-based Scope 2 emissions from purchased electricity?
+    answer: "3,135.57"

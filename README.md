@@ -8,10 +8,10 @@ Conventions for contributors and Claude Code: `CLAUDE.md`.
 Claim extraction, verdicts and the web interface come next. Nothing is optimised yet: no facts
 table, no hybrid search and no reranker.
 
-```
-PDF ──Docling──▶ markdown ──tiktoken──▶ chunks ──Qwen3-Embedding──▶ ChromaDB ◀── query
-     (cached JSON)          (500 tok, 50 overlap)                    (cosine)
-```
+![SustainCheck pipeline overview](docs/pipeline.svg)
+
+*The whole flow: build the library, check a draft, serve it. Dashed stages are planned; tinted ones
+call the LLM. Regenerate with `python docs/pipeline_svg.py`.*
 
 ## Setup
 
@@ -45,7 +45,7 @@ is reused, so parsing doesn't run again.
 sustaincheck ingest                          # build the library from every report in data/raw
 sustaincheck ingest data/raw/X.pdf --force   # re-parse and re-embed one report
 sustaincheck search "What STARS rating did SNHU receive?" -k 5
-sustaincheck eval                            # retrieval health checks
+sustaincheck eval                            # retrieval checks, incl. known-answer questions
 sustaincheck config                          # print the resolved settings
 sustaincheck serve                           # web API on http://127.0.0.1:8000 (or `make serve`)
 ```
@@ -76,24 +76,25 @@ Code reads settings only through `sustaincheck.config.get_settings()`.
 
 ```
 config/settings.yaml          shared settings
+config/eval_questions.yaml    known-answer questions per report, used by `eval`
 data/
   raw/                        source PDFs            (git-ignored)
   processed/                  cached Docling JSON    (git-ignored)
   vector_db/                  ChromaDB files         (git-ignored)
-docs/                         proposals, plan, progress log, decision log
+docs/                         proposals, plan, progress log, decision log, pipeline diagram
 notebooks/                    exploration; the original MVP notebook
 src/sustaincheck/
   config.py                   settings (YAML + .env + env vars)
   schemas.py                  shared data shapes: Chunk, SearchResult, IngestResult
   factory.py                  builds components from settings (the one place to swap implementations)
   cli.py                      `sustaincheck` command
-  ingestion/parser.py         PDF -> Docling doc (cached) -> markdown
-  ingestion/chunker.py        markdown -> token chunks
+  ingestion/parser.py         PDF -> Docling doc (cached)
+  ingestion/chunker.py        Docling doc -> structure-aware chunks (HybridChunker)
   embeddings/embedder.py      text -> vectors (handles Qwen3 query prompt)
   store/chroma_store.py       persist + search vectors
   retrieval/retriever.py      query -> top-k chunks
   pipelines/build_library.py  Pipeline 1: reports -> library
-  evaluation/retrieval_checks.py  sanity, self-retrieval and relevance-gap checks
+  evaluation/retrieval_checks.py  sanity, self-retrieval, relevance-gap and known-answer checks
   api/app.py                  FastAPI app: /health, /search (later /check)
 tests/                        fast unit tests (fake embedder, no model download)
 ```

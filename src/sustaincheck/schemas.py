@@ -33,6 +33,11 @@ class HealthResponse(BaseModel):
     sources: list[str]
 
 
+class KnownAnswer(BaseModel):
+    question: str
+    answer: str
+
+
 class IngestResult(BaseModel):
     source: str
     num_chunks: int

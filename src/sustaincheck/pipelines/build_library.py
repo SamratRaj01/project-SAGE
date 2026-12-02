@@ -5,8 +5,8 @@ from pathlib import Path
 
 from sustaincheck.config import Settings
 from sustaincheck.embeddings.embedder import Embedder
-from sustaincheck.ingestion.chunker import build_chunks
-from sustaincheck.ingestion.parser import cache_path_for, document_to_markdown, load_document
+from sustaincheck.ingestion.chunker import DocumentChunker
+from sustaincheck.ingestion.parser import cache_path_for, load_document
 from sustaincheck.schemas import IngestResult
 from sustaincheck.store.chroma_store import ChromaVectorStore
 
@@ -27,6 +27,7 @@ def discover_reports(settings: Settings) -> list[Path]:
 def ingest_report(
     pdf_path: Path,
     settings: Settings,
+    chunker: DocumentChunker,
     embedder: Embedder,
     store: ChromaVectorStore,
     force: bool | None = None,
@@ -36,11 +37,7 @@ def ingest_report(
     logger.info("Ingesting %s", source)
 
     doc = load_document(pdf_path, cache_path_for(pdf_path, settings.paths.processed_dir), force)
-    markdown = document_to_markdown(doc)
-    logger.info("Markdown length: %s chars", f"{len(markdown):,}")
-
-    cfg = settings.chunking
-    chunks = build_chunks(markdown, source, cfg.max_tokens, cfg.overlap, cfg.encoding)
+    chunks = chunker.build_chunks(doc, source)
     logger.info("%d chunks", len(chunks))
 
     if not force and set(store.get_ids(source)) == {c.id for c in chunks}:
@@ -55,6 +52,7 @@ def ingest_report(
 def ingest_reports(
     pdf_paths: list[Path],
     settings: Settings,
+    chunker: DocumentChunker,
     embedder: Embedder,
     store: ChromaVectorStore,
     force: bool | None = None,
@@ -64,4 +62,4 @@ def ingest_reports(
             f"No reports found. Put PDFs in {settings.paths.raw_dir} "
             f"(or cached Docling JSON in {settings.paths.processed_dir})."
         )
-    return [ingest_report(p, settings, embedder, store, force) for p in pdf_paths]
+    return [ingest_report(p, settings, chunker, embedder, store, force) for p in pdf_paths]

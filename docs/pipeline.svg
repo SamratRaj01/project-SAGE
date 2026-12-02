@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 660" width="1240" height="660" role="img" aria-label="SustainCheck pipeline: reports are parsed, chunked and embedded into a shared library; drafts are screened, claims extracted by an LLM, evidence retrieved from the library, judged by an LLM, verified in code, and served through a FastAPI app." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>SustainCheck pipeline overview</title>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#57606a"/></marker>
+<marker id="ghost" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8c959f"/></marker>
+</defs>
+<rect width="1240" height="660" rx="12" fill="#ffffff"/>
+<text x="40" y="44" font-size="20" font-weight="700" fill="#1f2328" text-anchor="start">SustainCheck · pipeline overview</text>
+<text x="40" y="64" font-size="12" font-weight="normal" fill="#59636e" text-anchor="start">Status as of Dec 2 2026. Planned stages are dashed and marked *.</text>
+<text x="790" y="108" font-size="12" font-weight="700" fill="#59636e" text-anchor="start">LEGEND</text>
+<rect x="790" y="122" width="44" height="22" rx="5" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="812.0" y="137.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle"></text>
+<text x="846" y="138" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">built</text>
+<rect x="790" y="154" width="44" height="22" rx="5" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="812.0" y="169.0" font-size="13" font-weight="600" fill="#59636e" text-anchor="middle"></text>
+<text x="846" y="170" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">planned (*)</text>
+<rect x="790" y="186" width="44" height="22" rx="5" fill="#fff4d6" stroke="#1f2328" stroke-width="1.5"/>
+<text x="812.0" y="201.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle"></text>
+<text x="846" y="202" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">LLM call</text>
+<text x="790" y="248" font-size="12" font-weight="700" fill="#59636e" text-anchor="start">RULES</text>
+<text x="790" y="270" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">The LLM only finds claims and judges meaning.</text>
+<text x="790" y="288" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">Code compares numbers and dates and checks</text>
+<text x="790" y="306" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">that each quote exists in the source.</text>
+<text x="790" y="324" font-size="12" font-weight="normal" fill="#1f2328" text-anchor="start">No evidence  →  No source found.</text>
+<text x="40" y="88" font-size="12" font-weight="700" fill="#59636e" text-anchor="start">1 · BUILD LIBRARY  ·  runs when a report changes</text>
+<rect x="40" y="100" width="140" height="70" rx="8" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="110.0" y="131.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Report PDF</text>
+<text x="110.0" y="147.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">data/raw</text>
+<rect x="210" y="100" width="140" height="70" rx="8" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="280.0" y="123.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Parse</text>
+<text x="280.0" y="139.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">Docling document</text>
+<text x="280.0" y="155.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">JSON cached</text>
+<rect x="380" y="100" width="140" height="70" rx="8" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="450.0" y="123.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Chunk</text>
+<text x="450.0" y="139.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">Docling Hybrid</text>
+<text x="450.0" y="155.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">≤256 Qwen3 tokens</text>
+<rect x="550" y="100" width="140" height="70" rx="8" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="620.0" y="131.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Embed</text>
+<text x="620.0" y="147.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">Qwen3 · documents</text>
+<path d="M180 135.0 L206 135.0" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M350 135.0 L376 135.0" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M520 135.0 L546 135.0" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="190" y="222" width="520" height="112" rx="12" fill="none" stroke="#8c959f" stroke-width="1"/>
+<text x="450" y="274" font-size="12" font-weight="700" fill="#59636e" text-anchor="middle">REPORT LIBRARY</text>
+<text x="450" y="292" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">shared by both pipelines</text>
+<rect x="210" y="244" width="140" height="70" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="280.0" y="275.0" font-size="13" font-weight="600" fill="#59636e" text-anchor="middle">Facts table*</text>
+<text x="280.0" y="291.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">metric · unit · period</text>
+<rect x="550" y="244" width="140" height="70" rx="8" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="620.0" y="267.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Chunk vectors</text>
+<text x="620.0" y="283.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">Chroma · cosine</text>
+<text x="620.0" y="299.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">data/vector_db</text>
+<path d="M620 170 L620 240" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="628" y="200" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">vectors + metadata</text>
+<path d="M280 170 L280 240" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ghost)"/>
+<text x="288" y="200" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">facts*</text>
+<text x="40" y="388" font-size="12" font-weight="700" fill="#59636e" text-anchor="start">2 · CHECK A DRAFT  ·  per request</text>
+<rect x="40" y="400" width="140" height="70" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="110.0" y="431.0" font-size="13" font-weight="600" fill="#59636e" text-anchor="middle">Draft*</text>
+<text x="110.0" y="447.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">pasted text</text>
+<rect x="210" y="400" width="140" height="70" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="280.0" y="431.0" font-size="13" font-weight="600" fill="#59636e" text-anchor="middle">Screen input*</text>
+<text x="280.0" y="447.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">strip chars · injection</text>
+<rect x="380" y="400" width="140" height="70" rx="8" fill="#fff4d6" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="450.0" y="423.0" font-size="13" font-weight="600" fill="#59636e" text-anchor="middle">Extract claims*</text>
+<text x="450.0" y="439.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">one claim each</text>
+<text x="450.0" y="455.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">strict JSON</text>
+<rect x="550" y="400" width="140" height="70" rx="8" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="620.0" y="423.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Find evidence</text>
+<text x="620.0" y="439.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">vector search</text>
+<text x="620.0" y="455.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">facts · rerank*</text>
+<rect x="720" y="400" width="140" height="70" rx="8" fill="#fff4d6" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="790.0" y="423.0" font-size="13" font-weight="600" fill="#59636e" text-anchor="middle">Judge claim*</text>
+<text x="790.0" y="439.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">one call per claim</text>
+<text x="790.0" y="455.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">strict JSON</text>
+<rect x="890" y="400" width="140" height="70" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="960.0" y="423.0" font-size="13" font-weight="600" fill="#59636e" text-anchor="middle">Verify in code*</text>
+<text x="960.0" y="439.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">numbers · dates</text>
+<text x="960.0" y="455.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">quotes exist</text>
+<rect x="1060" y="400" width="140" height="70" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1130.0" y="423.0" font-size="13" font-weight="600" fill="#59636e" text-anchor="middle">Verdict*</text>
+<text x="1130.0" y="439.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">Holds up · Needs a fix</text>
+<text x="1130.0" y="455.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">No source found</text>
+<path d="M180 435.0 L206 435.0" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ghost)"/>
+<path d="M350 435.0 L376 435.0" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ghost)"/>
+<path d="M520 435.0 L546 435.0" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ghost)"/>
+<path d="M690 435.0 L716 435.0" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ghost)"/>
+<path d="M860 435.0 L886 435.0" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ghost)"/>
+<path d="M1030 435.0 L1056 435.0" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ghost)"/>
+<path d="M600 400 L600 318" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M640 314 L640 396" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="648" y="368" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">query vector ↑</text>
+<text x="648" y="384" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">top-k chunks ↓</text>
+<path d="M280 314 L280 362 L570 362 L570 396" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ghost)"/>
+<text x="288" y="356" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">number / date lookup*</text>
+<text x="40" y="528" font-size="12" font-weight="700" fill="#59636e" text-anchor="start">3 · SERVE  ·  long-running, model loaded once</text>
+<rect x="40" y="540" width="140" height="70" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="110.0" y="571.0" font-size="13" font-weight="600" fill="#59636e" text-anchor="middle">Web UI*</text>
+<text x="110.0" y="587.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">“Check a draft” screen</text>
+<rect x="380" y="540" width="480" height="86" rx="8" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="620.0" y="616" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">FastAPI · sustaincheck serve</text>
+<rect x="395" y="552" width="110" height="34" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="450.0" y="573.0" font-size="13" font-weight="600" fill="#59636e" text-anchor="middle">POST /check*</text>
+<rect x="565" y="552" width="110" height="34" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="620.0" y="573.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">POST /search</text>
+<rect x="735" y="552" width="110" height="34" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="790.0" y="573.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">GET /health</text>
+<path d="M180 575.0 L376 575.0" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ghost)"/>
+<text x="280.0" y="567.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">HTTP · JSON</text>
+<path d="M620 552 L620 474" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="628" y="500" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">retriever.search()</text>
+<path d="M450 552 L450 500 L110 500 L110 474" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ghost)"/>
+<text x="118" y="494" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">draft text*</text>
+<path d="M1130 470 L1130 580 L864 580" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ghost)"/>
+<text x="1122" y="572" font-size="11" font-weight="normal" fill="#59636e" text-anchor="end">verdicts + sources + rewrites*</text>
+</svg>

@@ -38,10 +38,3 @@ def load_document(pdf_path: Path, cache_path: Path, force: bool = False) -> Docl
     result.document.save_as_json(cache_path)
     logger.info("Saved Docling JSON to %s", cache_path)
     return result.document
-
-
-def document_to_markdown(doc: DoclingDocument) -> str:
-    markdown = doc.export_to_markdown()
-    if not markdown.strip():
-        raise ValueError("Docling produced empty markdown. Scanned PDF? Try enabling OCR.")
-    return markdown

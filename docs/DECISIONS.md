@@ -89,3 +89,48 @@ accepts a ready one so tests use the fake embedder. Request and response shapes 
 `/check` gets added once claims and verdicts exist. Any UI (Gradio, HTML) calls this API rather
 than the pipeline directly. Concurrent requests share one model; fine for a demo, revisit if load
 grows.
+
+### D-013 · Chunk with Docling's HybridChunker · 2026-12-02
+**Context:** D-001 kept the notebook's chunker: fixed 500-token windows (50 overlap) counted with
+tiktoken `cl100k_base`, cut from Docling's markdown. Nobody chose tiktoken; it was inherited. It
+counts in the wrong units for Qwen3 and cuts across sentences, tables and headings. Docling's
+`HybridChunker` chunks the parsed document by structure and counts with the embedder's tokenizer.
+**Evidence:** 16 questions with a known answer value in SNHU_STARS_2026 (hit = value appears in a
+retrieved chunk), on a scratch collection:
+
+| Chunking | Chunks | hit@3 | hit@5 | MRR | self top-1/top-3 | gap |
+|---|---|---|---|---|---|---|
+| tiktoken 500/50 (old) | 168 | 38% | 44% | 0.31 | 80% / 95% | 0.38 |
+| HybridChunker 256, unpacked | 1177 | 31% | 44% | 0.34 | 90% / 100% | 0.35 |
+| **HybridChunker 256, packed** | 372 | **50%** | **56%** | **0.41** | 60% / 80% | **0.43** |
+
+Findings: (1) STARS has 1,108 headings, all level 1, so heading context is only the nearest field
+label and the unpacked chunker gives tiny chunks (median 37 tokens). (2) By default HybridChunker
+drops a heading that is directly followed by another heading: 68 text items lost, including the
+cover line with the date, rating and score. (3) Every variant misses the energy, water and
+emissions values even though the chunks contain them: vector search ranks number lookups poorly.
+**Decision:** `ingestion/chunker.py` wraps `HybridChunker` with the embedding model's tokenizer,
+`max_tokens: 256`, `merge_peers`, and `always_emit_headings=True` (no content lost). Each chunk is
+embedded with its heading prepended (`contextualize`). Consecutive small chunks are then packed up
+to 256 tokens (`chunking.pack`). The markdown export step and `tiktoken` are gone. Supersedes the
+chunking part of D-001.
+**Consequences:** Better answers on real questions (hit@3 +12 points, MRR +0.10, gap +0.05), but
+the sample is small (2 of 16 questions). Self-retrieval drops to 60% / 80%: STARS repeats template
+text across sibling credits, so a 30-word probe from a smaller chunk matches a near-identical
+sibling. It is a sanity check, not the quality measure. Number lookups still need the planned facts
+table and keyword search. Unit tests use a fake word tokenizer, but importing Docling's chunker
+loads `transformers`, so `make test` takes ~2s instead of <1s. Changing chunk settings needs
+`ingest --force`.
+
+### D-014 · Known-answer questions in eval · 2026-12-02
+**Context:** Self-retrieval and the single relevance-gap query can't compare chunking or search
+changes: self-retrieval gets easier as chunks shrink and harder when a report repeats template
+text (D-013). The D-013 comparison used a throwaway script.
+**Decision:** `config/eval_questions.yaml` holds questions per source id, each with the answer value
+exactly as the report prints it. `sustaincheck eval` reports hit@1/3/5 and MRR (a hit = the value
+appears verbatim in a retrieved chunk) and lists misses. Path: `paths.eval_questions`. The file
+lives in `config/` and is committed: the values come from the public STARS report.
+**Consequences:** Retrieval changes get judged on this metric. Baseline (HybridChunker, D-013):
+hit@3 56%, MRR 0.42 on 16 questions. It's verbatim matching, so it measures retrieval only, not
+whether an answer is right. Internal reports should get their own questions only if they may be
+committed; otherwise keep them out of git. 16 questions is small: add more with each report.

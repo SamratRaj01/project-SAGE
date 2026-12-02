@@ -39,7 +39,7 @@ def ingest(
     ] = False,
 ) -> None:
     """Build the report library: parse -> chunk -> embed -> store."""
-    from sustaincheck.factory import build_embedder, build_store
+    from sustaincheck.factory import build_chunker, build_embedder, build_store
     from sustaincheck.pipelines.build_library import discover_reports, ingest_reports
 
     settings = get_settings()
@@ -47,6 +47,7 @@ def ingest(
     results = ingest_reports(
         paths,
         settings,
+        build_chunker(settings),
         build_embedder(settings),
         build_store(settings),
         force=force or None,
@@ -95,11 +96,13 @@ def evaluate(
         str | None, typer.Option(help="Report to check. Default: every report in the library.")
     ] = None,
 ) -> None:
-    """Run retrieval health checks (sanity, self-retrieval, relevance gap)."""
+    """Run retrieval checks: sanity, self-retrieval, relevance gap, known-answer questions."""
     from sustaincheck.evaluation import retrieval_checks as checks
     from sustaincheck.factory import build_retriever
 
-    retriever = build_retriever(get_settings())
+    settings = get_settings()
+    retriever = build_retriever(settings)
+    questions = checks.load_known_answers(settings.paths.eval_questions)
     sources = [source] if source else retriever.store.list_sources()
     if not sources:
         typer.echo("Library is empty. Run `sustaincheck ingest` first.")
@@ -128,6 +131,13 @@ def evaluate(
         )
         if g.gap <= 0:
             typer.echo("  WARNING: unrelated query scored as high as a relevant one.")
+
+        if items := questions.get(src):
+            ka = checks.known_answers(retriever, src, items)
+            hits = ", ".join(f"hit@{k} {v:.0%}" for k, v in ka.hit_at.items())
+            typer.echo(f"Known answers ({ka.total} questions): {hits}, MRR {ka.mrr:.2f}")
+            for qa in ka.misses:
+                typer.echo(f"  missed: {qa.question} [{qa.answer}]")
 
 
 if __name__ == "__main__":

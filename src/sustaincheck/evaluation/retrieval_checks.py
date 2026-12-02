@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
+import yaml
 
 from sustaincheck.retrieval.retriever import Retriever
+from sustaincheck.schemas import KnownAnswer
 
 
 @dataclass
@@ -91,3 +94,33 @@ def relevance_gap(
     rel = retriever.search(relevant_query, k=1, source=source)[0].score
     unr = retriever.search(unrelated_query, k=1, source=source)[0].score
     return RelevanceGapReport(relevant_query, unrelated_query, rel, unr)
+
+
+def load_known_answers(path: Path) -> dict[str, list[KnownAnswer]]:
+    if not path.exists():
+        return {}
+    raw = yaml.safe_load(path.read_text()) or {}
+    return {src: [KnownAnswer(**qa) for qa in items] for src, items in raw.items()}
+
+
+@dataclass
+class KnownAnswerReport:
+    total: int
+    hit_at: dict[int, float]
+    mrr: float
+    misses: list[KnownAnswer]
+
+
+def known_answers(
+    retriever: Retriever, source: str, items: list[KnownAnswer], k: int = 5
+) -> KnownAnswerReport:
+    """Hit = the answer value appears verbatim in a retrieved chunk."""
+    ranks: list[int | None] = []
+    for qa in items:
+        results = retriever.search(qa.question, k=k, source=source)
+        ranks.append(next((i + 1 for i, r in enumerate(results) if qa.answer in r.text), None))
+    n = len(items)
+    hit_at = {c: sum(r is not None and r <= c for r in ranks) / n for c in (1, 3, k)}
+    mrr = sum(1 / r for r in ranks if r) / n
+    misses = [qa for qa, r in zip(items, ranks, strict=True) if r is None]
+    return KnownAnswerReport(n, hit_at, mrr, misses)

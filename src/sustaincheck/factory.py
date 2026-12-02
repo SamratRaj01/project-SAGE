@@ -2,8 +2,19 @@ from __future__ import annotations
 
 from sustaincheck.config import Settings
 from sustaincheck.embeddings.embedder import Embedder
+from sustaincheck.ingestion.chunker import DocumentChunker
 from sustaincheck.retrieval.retriever import Retriever
 from sustaincheck.store.chroma_store import ChromaVectorStore
+
+
+def build_chunker(settings: Settings) -> DocumentChunker:
+    from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
+
+    cfg = settings.chunking
+    tokenizer = HuggingFaceTokenizer.from_pretrained(
+        cfg.tokenizer or settings.embedding.model_name, max_tokens=cfg.max_tokens
+    )
+    return DocumentChunker(tokenizer, pack=cfg.pack)
 
 
 def build_embedder(settings: Settings) -> Embedder:

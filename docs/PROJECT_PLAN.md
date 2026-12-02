@@ -27,6 +27,8 @@ Out: live link checks, staleness alerts, publishing-system integration, automati
 
 ## Target architecture
 
+![SustainCheck pipeline overview](pipeline.svg)
+
 Two pipelines share one database.
 
 1. **Build library** (when a report changes): parse (Docling/PyMuPDF, keep page numbers) and

@@ -8,7 +8,8 @@ from sustaincheck.config import PROJECT_ROOT, Settings
 def test_yaml_defaults_load():
     s = Settings(_env_file=None)
     assert s.embedding.model_name == "Qwen/Qwen3-Embedding-0.6B"
-    assert s.chunking.max_tokens == 500
+    assert s.chunking.max_tokens == 256
+    assert s.chunking.tokenizer is None
 
 
 def test_paths_are_absolute_under_project_root():
@@ -25,7 +26,7 @@ def test_env_var_overrides_yaml(monkeypatch):
     assert s.embedding.device == "cpu"
 
 
-def test_overlap_must_be_smaller_than_chunk(monkeypatch):
-    monkeypatch.setenv("SUSTAINCHECK_CHUNKING__OVERLAP", "600")
+def test_max_tokens_must_be_positive(monkeypatch):
+    monkeypatch.setenv("SUSTAINCHECK_CHUNKING__MAX_TOKENS", "0")
     with pytest.raises(ValidationError):
         Settings(_env_file=None)

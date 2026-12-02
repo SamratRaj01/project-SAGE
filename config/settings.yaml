@@ -5,14 +5,15 @@ paths:
   raw_dir: data/raw
   processed_dir: data/processed
   vector_db_dir: data/vector_db
+  eval_questions: config/eval_questions.yaml   # known-answer questions for `eval`
 
 ingestion:
   force_rebuild: false
 
-chunking:
-  max_tokens: 500
-  overlap: 50
-  encoding: cl100k_base
+chunking:                 # Docling HybridChunker, see D-013
+  max_tokens: 256         # counted with the tokenizer below
+  tokenizer: null         # null = the embedding model's tokenizer
+  pack: true              # join consecutive small chunks up to max_tokens
 
 embedding:
   model_name: Qwen/Qwen3-Embedding-0.6B
