@@ -134,3 +134,26 @@ lives in `config/` and is committed: the values come from the public STARS repor
 hit@3 56%, MRR 0.42 on 16 questions. It's verbatim matching, so it measures retrieval only, not
 whether an answer is right. Internal reports should get their own questions only if they may be
 committed; otherwise keep them out of git. 16 questions is small: add more with each report.
+
+### D-015 · Separate React frontend, API under `/api` · 2026-12-03
+**Context:** Clients (the Sustainability team) will need a web UI: search now, "Check a draft" for
+M3. Options: plain HTML served by FastAPI, a separate frontend app, or Gradio/Streamlit.
+Design: `docs/superpowers/specs/2026-12-03-frontend-design.md`.
+**Decision:** `frontend/` is its own Vite + React + TypeScript app that talks to the backend only
+over HTTP. Inside it: an API layer (`src/api/`, the only code that calls `fetch`; types mirror
+`schemas.py`), custom hooks for data and state, and container + presentational components grouped
+by feature (`features/search/`, later `features/check/`). No Redux or data-fetching library:
+`useState` in hooks until two screens share state. Backend routes move under `/api`
+(`/api/health`, `/api/search`). FastAPI stays API-only: no static files, no CORS. `make dev`
+(`scripts/dev.sh`) starts both; Vite proxies `/api` to uvicorn. Hosting shape (not built yet): two
+containers behind one domain, Caddy serving `frontend/dist` and proxying `/api` to FastAPI.
+**Consequences:** Frontend and backend deploy independently; same origin, so no CORS. Adds a Node
+toolchain (`npm`, Vitest, oxlint). The old `/search` and `/health` paths are gone. `/check` and
+the Check screen slot into the same structure.
+
+### D-016 · No authentication · 2026-12-03
+**Context:** The plan's security section says "login required" (later milestones).
+**Decision:** No authentication, per Samrat. Supersedes that line of the plan.
+**Consequences:** Anyone who can reach the URL can search the library. Fine while it holds the
+public STARS report. Revisit before internal (possibly confidential) reports are ingested or the
+LLM-backed `/check` is exposed (spend).

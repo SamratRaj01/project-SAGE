@@ -40,10 +40,12 @@ sustaincheck search "query" [-k N] [--source NAME] [--full]
 sustaincheck eval                        # sanity, self-retrieval, relevance gap, known answers
 sustaincheck config                      # resolved settings
 sustaincheck serve [--host H] [--port P] # FastAPI on api.host:api.port; /docs for the UI
+make dev       # API + frontend (Vite :5173, proxies /api); Ctrl+C stops both
+make web-test  # frontend tests (Vitest); also: npm --prefix frontend run lint / build
 ```
 
-Run `make lint test` before calling a change done. After pipeline changes, also run
-`sustaincheck eval`. Baseline on SNHU_STARS_2026 (HybridChunker, D-013): 372 chunks, self-retrieval
+Run `make lint test` before calling a change done (plus `make web-test`, frontend lint and build
+when `frontend/` changed). After pipeline changes, also run `sustaincheck eval`. Baseline on SNHU_STARS_2026 (HybridChunker, D-013): 372 chunks, self-retrieval
 top-1 60% / top-3 80% (low because STARS repeats template text), relevance gap ~0.43, known answers
 hit@3 56% / MRR 0.42 (16 questions in `config/eval_questions.yaml`; judge retrieval changes on
 this one). Add questions there when a new report is ingested.
@@ -52,7 +54,7 @@ No deprecated APIs, including ones only the type checker flags (e.g. `@asynccont
 `-> AsyncIterator[...]`; use `AsyncGenerator[..., None]`). These never warn at runtime, so also
 check Pylance diagnostics on changed files.
 
-## Architecture (current MVP: retrieval only)
+## Architecture (current MVP: retrieval + search UI)
 
 ```
 src/sustaincheck/
@@ -67,8 +69,17 @@ src/sustaincheck/
   retrieval/retriever.py    embed query -> top-k
   pipelines/build_library.py  Pipeline 1 (reports -> library)
   evaluation/retrieval_checks.py
-  api/app.py                create_app(retriever=None): builds the retriever once in lifespan
+  api/app.py                create_app(retriever=None): builds the retriever once in lifespan;
+                            routes under /api (D-015), no static files, no CORS
+frontend/src/               Vite + React + TS (D-015)
+  api/                      the only code that calls fetch; types.ts mirrors schemas.py
+  features/search/          SearchPage (container), hooks, presentational components
+  components/               shared presentational pieces
 ```
+
+Frontend rules: components never call `fetch`; data and state live in `use*` hooks; containers
+wire hooks to props-only components. No Redux / data-fetching library until screens share state.
+No authentication (D-016).
 
 Gotchas:
 - Qwen3 is asymmetric. Use `embed_query` for searches (adds the "query" prompt) and
@@ -87,5 +98,6 @@ Gotchas:
 
 New packages, each behind `factory.py`: `claims/` (claim extraction), `llm/` (provider interface;
 strict JSON out), `verification/` (verdicts: Holds up / Needs a fix / No source found),
-`pipelines/check_draft.py` (Pipeline 2), then `/check` in `api/`. Per the technical proposal, code
-(not the LLM) compares numbers and verifies that quotes exist in the source.
+`pipelines/check_draft.py` (Pipeline 2), then `/api/check` in `api/` and a Check screen in
+`frontend/src/features/check/`. Per the technical proposal, code (not the LLM) compares numbers and
+verifies that quotes exist in the source.

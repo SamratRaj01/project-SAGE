@@ -5,7 +5,8 @@ Plan: `docs/PROJECT_PLAN.md` · Status: `docs/PROGRESS.md` · Why things are the
 Conventions for contributors and Claude Code: `CLAUDE.md`.
 
 **Current status: MVP, retrieval only.** Reports are parsed, chunked, embedded and searchable.
-Claim extraction, verdicts and the web interface come next. Nothing is optimised yet: no facts
+A React frontend (`frontend/`) searches the library. Claim extraction, verdicts and the
+"Check a draft" screen come next. Nothing is optimised yet: no facts
 table, no hybrid search and no reranker.
 
 ![SustainCheck pipeline overview](docs/pipeline.svg)
@@ -15,7 +16,7 @@ call the LLM. Regenerate with `python docs/pipeline_svg.py`.*
 
 ## Setup
 
-Requires Python 3.11+.
+Requires Python 3.11+ and, for the frontend, Node.js 20+.
 
 ```bash
 make setup                 # creates .venv, installs the package + dev tools, copies .env.example -> .env
@@ -54,11 +55,27 @@ sustaincheck serve                           # web API on http://127.0.0.1:8000 
 CLI `search` reloads it. Try the endpoints at http://127.0.0.1:8000/docs:
 
 ```bash
-curl -X POST localhost:8000/search -H 'content-type: application/json' \
+curl -X POST localhost:8000/api/search -H 'content-type: application/json' \
      -d '{"query": "What STARS rating did SNHU receive?", "k": 3}'
 ```
 
 `python -m sustaincheck ...` works the same as `sustaincheck ...`.
+
+## Frontend
+
+```bash
+make dev        # API on :8000 + frontend on http://localhost:5173 ; Ctrl+C stops both
+make web-test   # frontend unit tests (Vitest, no backend needed)
+```
+
+`make dev` runs `scripts/dev.sh`: it installs npm packages on first run, starts the API, waits for
+the model to load, then starts Vite, which proxies `/api` to the API. Set `API_PORT` to use
+another port. `npm --prefix frontend run build` writes static files to `frontend/dist`; in
+production a web server serves them and proxies `/api` to FastAPI (D-015).
+
+Inside `frontend/src`: `api/` is the only code that calls the backend (types mirror
+`schemas.py`), `features/<screen>/` holds a page's container, hooks and components, and
+`components/` holds shared pieces.
 
 ## Configuration
 
@@ -82,6 +99,8 @@ data/
   processed/                  cached Docling JSON    (git-ignored)
   vector_db/                  ChromaDB files         (git-ignored)
 docs/                         proposals, plan, progress log, decision log, pipeline diagram
+frontend/                     React + TypeScript web UI (Vite)
+scripts/dev.sh                starts API + frontend (`make dev`)
 notebooks/                    exploration; the original MVP notebook
 src/sustaincheck/
   config.py                   settings (YAML + .env + env vars)
@@ -95,7 +114,7 @@ src/sustaincheck/
   retrieval/retriever.py      query -> top-k chunks
   pipelines/build_library.py  Pipeline 1: reports -> library
   evaluation/retrieval_checks.py  sanity, self-retrieval, relevance-gap and known-answer checks
-  api/app.py                  FastAPI app: /health, /search (later /check)
+  api/app.py                  FastAPI app: /api/health, /api/search (later /api/check)
 tests/                        fast unit tests (fake embedder, no model download)
 ```
 
@@ -106,9 +125,10 @@ tests/                        fast unit tests (fake embedder, no model download)
 - **Swap implementations in `factory.py`.** For example, sqlite-vec replaces Chroma by adding
   `store/sqlite_store.py` with the same methods and changing `build_store`.
 - **New stages get their own package.** Planned: `claims/` (claim extraction), `verification/`
-  (verdicts), `llm/` (provider interface) and `pipelines/check_draft.py`. `api/` exists with `/search`;
-  `/check` gets added when Pipeline 2 works.
-- **Before pushing:** `make lint test`.
+  (verdicts), `llm/` (provider interface) and `pipelines/check_draft.py`. `api/` exists with `/api/search`;
+  `/api/check` gets added when Pipeline 2 works, with a Check screen in `frontend/`.
+- **Before pushing:** `make lint test`, plus `make web-test` and `npm --prefix frontend run lint`
+  if you touched `frontend/`.
 - **Data stays out of git.** Internal reports may be confidential. Share them through the team
   drive and drop them into `data/raw/`.
 - **Notebooks are for exploration.** Move working code into `src/` and import it from there.

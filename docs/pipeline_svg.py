@@ -48,7 +48,7 @@ def section(x, y, s):
 
 # header + legend
 text(40, 44, "SustainCheck · pipeline overview", 20, "700")
-text(40, 64, "Status as of Dec 2 2026. Planned stages are dashed and marked *.", 12, fill=MUTED)
+text(40, 64, "Status as of Dec 3 2026. Planned stages are dashed and marked *.", 12, fill=MUTED)
 
 lx, ly = 790, 108
 section(lx, ly, "LEGEND")
@@ -141,7 +141,7 @@ text(COLS[1] + 78, 356, "number / date lookup*", 11, fill=MUTED)
 # 3 · serve
 cy = 540
 section(40, cy - 12, "3 · SERVE  ·  long-running, model loaded once")
-box(COLS[0], cy, BW, BH, ["Web UI*", "“Check a draft” screen"], planned=True)
+box(COLS[0], cy, BW, BH, ["Web UI", "React · search page", "Check screen*"])
 out.append(
     f'<rect x="{COLS[2]}" y="{cy}" width="{COLS[4] + BW - COLS[2]}" height="{BH + 16}" rx="8" '
     f'fill="{BOX_FILL}" stroke="{INK}" stroke-width="1.5"/>'
@@ -155,12 +155,13 @@ text(
     anchor="middle",
 )
 chip_y, chip_h = cy + 12, 34
-box(COLS[2] + 15, chip_y, 110, chip_h, ["POST /check*"], planned=True, rx=6)
-box(COLS[3] + 15, chip_y, 110, chip_h, ["POST /search"], rx=6)
-box(COLS[4] + 15, chip_y, 110, chip_h, ["GET /health"], rx=6)
+box(COLS[2] + 5, chip_y, 130, chip_h, ["POST /api/check*"], planned=True, rx=6)
+box(COLS[3] + 5, chip_y, 130, chip_h, ["POST /api/search"], rx=6)
+box(COLS[4] + 5, chip_y, 130, chip_h, ["GET /api/health"], rx=6)
 
-path([(COLS[0] + BW, cy + BH / 2), (COLS[2] - 4, cy + BH / 2)], planned=True)
-text((COLS[0] + BW + COLS[2]) / 2, cy + BH / 2 - 8, "HTTP · JSON", 11, fill=MUTED, anchor="middle")
+path([(COLS[0] + BW, cy + BH / 2), (COLS[2] - 4, cy + BH / 2)])
+mid = (COLS[0] + BW + COLS[2]) / 2
+text(mid, cy + BH / 2 - 8, "HTTP · JSON · /api", 11, fill=MUTED, anchor="middle")
 
 path([(COLS[3] + 70, chip_y), (COLS[3] + 70, by + BH + 4)])
 text(COLS[3] + 78, by + BH + 30, "retriever.search()", 11, fill=MUTED)
@@ -179,7 +180,7 @@ text(rx_ - 8, cy + 32, "verdicts + sources + rewrites*", 11, fill=MUTED, anchor=
 ARIA = (
     "SustainCheck pipeline: reports are parsed, chunked and embedded into a shared library; "
     "drafts are screened, claims extracted by an LLM, evidence retrieved from the library, "
-    "judged by an LLM, verified in code, and served through a FastAPI app."
+    "judged by an LLM, verified in code, and served through a FastAPI app to a React web UI."
 )
 
 

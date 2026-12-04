@@ -62,7 +62,7 @@ Qwen3-Embedding instead of bge, vector-only search, no facts table, no reranker.
 
 Plain-text drafts only. Strip zero-width and bidi characters. Pattern rules plus a small classifier
 (e.g. Prompt Guard) for injection. Max ~5,000 words. The LLM gets no tools and no secrets, and the
-draft is delimited as data. Rewrites render as plain text. Login required, rate limits, API key in a
+draft is delimited as data. Rewrites render as plain text. No login (D-016), rate limits, API key in a
 secret store, hard spend limit.
 
 ## Milestones

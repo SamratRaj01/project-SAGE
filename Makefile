@@ -6,7 +6,7 @@ VENV ?= .venv
 endif
 PY := $(VENV)/bin/python
 
-.PHONY: setup test lint format ingest eval serve
+.PHONY: setup test lint format ingest eval serve dev web-test
 
 setup:
 	python3 -m venv "$(VENV)"
@@ -33,3 +33,9 @@ eval:
 
 serve:
 	$(PY) -m sustaincheck serve
+
+dev:
+	./scripts/dev.sh
+
+web-test:
+	npm --prefix frontend test

@@ -8,7 +8,7 @@ Newest first. Update at the end of each work session: what was done, what's next
 |---|---|---|
 | M1 Planning and setup | Nov 22 | Done: proposals sent, repo set up |
 | M2 Development: library + claim detection + retrieval | Nov 29 | **In progress.** Retrieval done; claim detection not started; no test drafts yet |
-| M3 Working prototype: verdicts + "Check a draft" screen | Dec 6 | Not started |
+| M3 Working prototype: verdicts + "Check a draft" screen | Dec 6 | **Started.** Frontend app + search page done; verdicts and Check screen not started |
 | M4 Testing: 30+ labelled drafts, catch rate / false alarms | Dec 12 | Not started |
 | M5 Handover | Dec 14 | Not started |
 
@@ -17,7 +17,9 @@ Newest first. Update at the end of each work session: what was done, what's next
 - [ ] Claim extraction (`claims/`) behind an `llm/` provider interface
 - [ ] First 10 test drafts with known errors (need samples from the Sustainability team)
 - [ ] Pipeline 2 skeleton: draft -> claims -> evidence (`pipelines/check_draft.py`)
-- [ ] `POST /check` in `api/` once Pipeline 2 works, then the "Check a draft" screen (M3)
+- [ ] `POST /api/check` once Pipeline 2 works, then the "Check a draft" screen in
+  `frontend/src/features/check/` (M3)
+- [ ] Dockerfiles + compose for the two-container hosting shape (D-015), when hosting is needed
 
 ## Blockers / waiting on
 
@@ -27,6 +29,21 @@ Newest first. Update at the end of each work session: what was done, what's next
 - LLM API credits / key
 
 ## Log
+
+### 2026-12-03
+- Frontend (D-015): separate `frontend/` app (Vite + React + TypeScript). API layer
+  (`src/api/`, only place that calls `fetch`), hooks (`useSearch`, `useLibraryInfo`), container +
+  presentational components in `features/search/`. Search page: query, report filter, result
+  count, results with report name, passage (collapsible) and score; loading, empty, error states.
+  28 Vitest tests (mocked fetch), oxlint clean, build ok.
+- Backend routes moved under `/api` (`/api/health`, `/api/search`); 28 Python tests pass.
+- `make dev` (`scripts/dev.sh`) starts the API, waits for the model, then Vite (proxying `/api`);
+  Ctrl+C stops both. Checked live against SNHU_STARS_2026 (372 passages).
+- No authentication (D-016), superseding the plan's "login required".
+- Hosting shape decided, not built: two containers behind one domain (Caddy serves the built
+  frontend and proxies `/api` to FastAPI).
+- Design and plan: `docs/superpowers/specs/2026-12-03-frontend-design.md`,
+  `docs/superpowers/plans/2026-12-03-frontend-search.md`.
 
 ### 2026-12-02
 - One venv setup for everyone (D-011): `make setup` creates `.venv`, or, if the repo path
