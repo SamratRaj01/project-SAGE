@@ -36,3 +36,26 @@ it('has no toggle for short passages', () => {
   render(<ResultCard result={make('short')} />)
   expect(screen.queryByRole('button')).not.toBeInTheDocument()
 })
+
+it('shows the reranker score when present', () => {
+  render(<ResultCard result={{ ...make('hello'), rerank_score: 0.934 }} />)
+  const score = screen.getByText('0.93')
+  expect(score).toHaveAttribute(
+    'title',
+    'Relevance to your query, from the reranker (higher is better)',
+  )
+  expect(screen.queryByText('0.87')).not.toBeInTheDocument()
+})
+
+it('shows similarity when not reranked', () => {
+  render(<ResultCard result={{ ...make('hello'), rerank_score: null }} />)
+  expect(screen.getByText('0.87')).toHaveAttribute(
+    'title',
+    'Similarity to your query (higher is closer)',
+  )
+})
+
+it('shows tiny reranker scores as under 0.01, not 0.00', () => {
+  render(<ResultCard result={{ ...make('hello'), rerank_score: 0.0031 }} />)
+  expect(screen.getByText('<0.01')).toBeInTheDocument()
+})

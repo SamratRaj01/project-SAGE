@@ -157,3 +157,100 @@ the Check screen slot into the same structure.
 **Consequences:** Anyone who can reach the URL can search the library. Fine while it holds the
 public STARS report. Revisit before internal (possibly confidential) reports are ingested or the
 LLM-backed `/check` is exposed (spend).
+
+### D-017 · Report header on every chunk · 2026-12-04
+**Context:** Queries that name the institution missed answers in chunks that don't: "what was
+the electricity usage" found `12,886.625` at rank 1, "... of snhu" at rank 31. "SNHU" appears in
+88 of 372 chunks (mostly narrative), while the form tables that hold the numbers never say it.
+6 of the 7 eval misses named SNHU, and without the name all 6 landed in the top 3: D-013's
+"vector search ranks number lookups poorly" was mostly this name effect. Report fields in
+metadata alone can't fix it (Chroma ranks by vector distance only). Design and in-memory
+comparison: `docs/superpowers/specs/2026-12-04-chunk-stamp-design.md`.
+**Decision:** Every chunk has a `ChunkHeader` (`schemas.py`): the report's `ReportInfo`
+(institution, short name, title, date, from `config/reports.yaml`), a section path (empty for
+now) and the PDF pages it covers. Ingest embeds the rendered header + the body, e.g.
+`Southern New Hampshire University (SNHU) | STARS Report | February 2026`; the stored and
+displayed text stays the body. The header carries both name forms and month + year only (a
+number stamped on every chunk is noise for claim numbers). Chroma metadata gets `institution`,
+`short_name`, `report_title`, `report_date` (int `YYYYMMDD`), `page_start`/`page_end` and `header`.
+Ingest skips a report only when the stored ids, texts and metadata all match, so `reports.yaml`
+edits and chunking changes re-embed without `--force`; a report with no `reports.yaml` entry
+stops ingest before Docling runs. Eval questions get a `kind` (report / everyday / claim), and 21
+everyday and claim questions were added; `eval` reports each kind.
+**Evidence** (`sustaincheck eval`, top 5; everyday + claim pooled):
+
+| | Report wording (16) hit@3 / MRR | Everyday + claim (21) hit@3 / MRR | Relevance gap | Self-retrieval top-1 / top-3 |
+|---|---|---|---|---|
+| Before (D-013 index) | 56% / 0.42 | 43% / 0.35 | 0.433 | 60% / 80% |
+| Header | 94% / 0.77 | 81% / 0.79 | 0.506 | 45% / 75% |
+
+**Consequences:** Kept: MRR up and hit@3 not down in both groups. One answer left the top 5:
+"What are the university's emissions from purchased electricity?" (found at rank 2 before; the
+query names no institution and its answer chunk now competes with chunks that gained from the
+shared header). The remaining misses are wording mismatches ("online" vs "distance education",
+"heating" vs "stationary combustion"). Self-retrieval drops because its 30-word probes carry no
+header while every chunk does (chunk-to-chunk cosine mean 0.37 -> 0.55); it stays a sanity
+check. The relevance gap widens, so a shared header doesn't blur scores. A new report needs a
+`reports.yaml` entry. Supersedes the D-014 baseline numbers.
+
+### D-018 · Cross-encoder reranking, MiniLM by default, with an off switch · 2026-12-04
+**Context:** With the header (D-017), answers are mostly found but not at the top: report-wording
+MRR 0.77, and 4 of 21 everyday and claim questions fell outside the top 5. A cross-encoder reads
+the query and a chunk together, so it can rerank the vector top 20 on meaning rather than vector
+distance. In-memory comparison on the header index (design spec
+`docs/superpowers/specs/2026-12-04-chunk-stamp-design.md`):
+
+| Top 20 reranked by | Report wording (16) hit@3 / MRR | Everyday + claim (21) hit@3 / MRR | Per query, Apple GPU / CPU |
+|---|---|---|---|
+| none (vector + header, in-memory run) | 94% / 0.77 | 81% / 0.81 | ~0.1 s |
+| ms-marco-MiniLM-L-6-v2 (23M) | 100% / 0.92 | 90% / 0.79 | 0.07 s / 0.16 s |
+| bge-reranker-base (278M) | 94% / 0.85 | 76% / 0.76 | 0.49 s / 0.92 s |
+| bge-reranker-v2-m3 (568M) | 100% / 0.96 | 95% / 0.91 | 1.95 s / 3.29 s |
+| Qwen3-Reranker-0.6B | 81% / 0.61 | 86% / 0.79 | 5.0 s / not run |
+
+BM25 candidates merged into the pool added nothing on top of v2-m3 (same numbers, slower).
+**Decision:** The retriever fetches the vector top `reranking.candidates` (20), scores each
+`header + body` with a cross-encoder (`reranking/cross_encoder.py`, sigmoid scores 0-1), and returns
+the top k by that score. `SearchResult` keeps the cosine `score` and adds `rerank_score`; the
+search page shows the reranker score when there is one. Default model: MiniLM (Samrat's call:
+~20x cheaper than v2-m3, accepting its two known everyday misses); v2-m3 is one setting away
+(`reranking.model_name`). `reranking.enabled: false` turns reranking off without code changes,
+and `search` / `eval` take `--no-rerank` for one run. BM25 is deferred until a test shows the
+vector top 20 missing answers.
+**Evidence** (`sustaincheck eval`, top 5; `data/processed/eval-2-header.txt` vs `eval-3-rerank.txt`):
+
+| | Report wording (16) hit@3 / MRR | Everyday + claim (21) hit@3 / MRR | Relevance gap | Self-retrieval top-1 / top-3 |
+|---|---|---|---|---|
+| Header, no reranker | 94% / 0.77 | 81% / 0.79 | 0.506 | 45% / 75% |
+| Header + MiniLM | 100% / 0.92 | 90% / 0.79 | 0.506 | 90% / 95% |
+
+**Consequences:** Kept: MRR up and hit@3 not down in both groups; no answer left the top 5. The
+everyday + claim MRR gain is small (0.786 -> 0.794): two answers came into the top 3 from outside
+the top 5 ("emissions from purchased electricity", "over 96% study online"), but two that were #1
+slipped to #2 (one moved up to #1), so hit@1 for that group fell from 76% to 71% (16 -> 15 of 21).
+The two remaining misses are the wording mismatches MiniLM can't bridge ("classes only online",
+"heating buildings"); v2-m3 finds both. `eval --no-rerank` reproduces the D-017 numbers exactly.
+The relevance gap reads the best cosine from the store, so the reranker doesn't change it; a later
+"No source found" threshold must say whether it reads cosine or `rerank_score`. Costs: a ~90 MB
+model loaded at startup and ~0.07 s (GPU) / ~0.16 s (CPU) per search. One report and 37 questions
+written after reading it, so revisit the model choice on real drafts. Supersedes the D-017 baseline
+numbers.
+
+### D-019 · Modules depend on protocols; only the factory knows concrete classes · 2026-12-04
+**Context:** The ground rules say `factory.py` is the single place to swap implementations, but
+the retriever and Pipeline 1 were typed against `ChromaVectorStore`, `Embedder` and
+`DocumentChunker`. Swapping the store (sqlite-vec is on the plan) or the embedder would have meant
+editing every consumer, and the test fakes only worked by duck typing that a type checker flags.
+**Decision:** `interfaces.py` holds `typing.Protocol`s for the four swappable parts: `Chunker`,
+`Embedder`, `VectorStore`, `Reranker`. Consumers (retriever, pipelines, API, eval) depend on
+those; only `factory.py` imports the concrete classes, and its `build_*` functions return the
+protocol types. The concrete embedder is renamed `SentenceTransformerEmbedder` so `Embedder`
+names the role. `Retriever.vector_search` gives cosine-only results (used by `search` and the
+eval's relevance gap), so nothing reaches into the store to bypass the reranker. Eval checks
+raise `RuntimeError` for bad data instead of `AssertionError`.
+**Consequences:** A new implementation needs a class with the protocol's methods and one line in
+`factory.py`. `tests/test_architecture.py` fails if any other module imports a concrete
+component, and checks that each concrete class and test fake has its protocol's members (no type
+checker is installed, so that test is the guard). Protocols are structural: a missing method is
+caught by that test, a wrong signature only by a type checker.
+

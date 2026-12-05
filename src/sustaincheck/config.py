@@ -30,6 +30,7 @@ class PathsConfig(BaseModel):
     processed_dir: Path = Path("data/processed")
     vector_db_dir: Path = Path("data/vector_db")
     eval_questions: Path = Path("config/eval_questions.yaml")
+    reports: Path = Path("config/reports.yaml")
 
     @model_validator(mode="after")
     def _make_absolute(self) -> PathsConfig:
@@ -37,6 +38,7 @@ class PathsConfig(BaseModel):
         self.processed_dir = _resolve(self.processed_dir)
         self.vector_db_dir = _resolve(self.vector_db_dir)
         self.eval_questions = _resolve(self.eval_questions)
+        self.reports = _resolve(self.reports)
         return self
 
 
@@ -66,6 +68,14 @@ class RetrievalConfig(BaseModel):
     top_k: int = Field(5, gt=0)
 
 
+class RerankingConfig(BaseModel):
+    enabled: bool = True
+    model_name: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    candidates: int = Field(20, gt=0)
+    device: str | None = None
+    batch_size: int = Field(16, gt=0)
+
+
 class ApiConfig(BaseModel):
     host: str = "127.0.0.1"
     port: int = Field(8000, gt=0, lt=65536)
@@ -93,6 +103,7 @@ class Settings(BaseSettings):
     embedding: EmbeddingConfig = EmbeddingConfig()
     vector_store: VectorStoreConfig = VectorStoreConfig()
     retrieval: RetrievalConfig = RetrievalConfig()
+    reranking: RerankingConfig = RerankingConfig()
     api: ApiConfig = ApiConfig()
     logging: LoggingConfig = LoggingConfig()
 
@@ -115,3 +126,8 @@ def get_settings() -> Settings:
     # export .env so libraries reading their own vars (HF_TOKEN, API keys) see them
     load_dotenv(ENV_FILE, override=False)
     return Settings()
+
+
+def without_reranking(settings: Settings) -> Settings:
+    off = settings.reranking.model_copy(update={"enabled": False})
+    return settings.model_copy(update={"reranking": off})

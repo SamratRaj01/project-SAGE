@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+from docling_core.transforms.chunker.hierarchical_chunker import DocChunk
 from docling_core.transforms.chunker.hybrid_chunker import HybridChunker
 from docling_core.transforms.chunker.tokenizer.base import BaseTokenizer
 from docling_core.types.doc import DoclingDocument
 
-from sustaincheck.schemas import Chunk
+from sustaincheck.schemas import Chunk, ChunkHeader, ReportInfo
 
 
 def make_chunk_id(source: str, index: int) -> str:
@@ -29,30 +30,48 @@ class DocumentChunker:
         )
 
     def chunk_texts(self, doc: DoclingDocument) -> list[str]:
-        texts = [self._chunker.contextualize(c) for c in self._chunker.chunk(doc)]
-        texts = [t.strip() for t in texts if t.strip()]
-        return self._pack(texts) if self.pack else texts
+        return [text for text, _ in self._pieces(doc)]
 
-    def build_chunks(self, doc: DoclingDocument, source: str) -> list[Chunk]:
-        texts = self.chunk_texts(doc)
-        if not texts:
-            raise ValueError(f"No text in {source}. Scanned PDF? Try enabling OCR.")
+    def build_chunks(self, doc: DoclingDocument, report: ReportInfo) -> list[Chunk]:
+        pieces = self._pieces(doc)
+        if not pieces:
+            raise ValueError(f"No text in {report.source}. Scanned PDF? Try enabling OCR.")
         return [
-            Chunk(id=make_chunk_id(source, i), text=t, source=source, chunk_index=i)
-            for i, t in enumerate(texts)
+            Chunk(
+                id=make_chunk_id(report.source, i),
+                source=report.source,
+                chunk_index=i,
+                header=ChunkHeader(report=report, pages=pages),
+                text=text,
+            )
+            for i, (text, pages) in enumerate(pieces)
         ]
 
-    def _pack(self, texts: list[str]) -> list[str]:
+    def _pieces(self, doc: DoclingDocument) -> list[tuple[str, list[int]]]:
+        pieces: list[tuple[str, list[int]]] = []
+        for c in self._chunker.chunk(doc):
+            text = self._chunker.contextualize(c).strip()
+            if not text:
+                continue
+            pages = (
+                sorted({p.page_no for item in c.meta.doc_items for p in item.prov})
+                if isinstance(c, DocChunk)
+                else []
+            )
+            pieces.append((text, pages))
+        return self._pack(pieces) if self.pack else pieces
+
+    def _pack(self, pieces: list[tuple[str, list[int]]]) -> list[tuple[str, list[int]]]:
         limit = self.tokenizer.get_max_tokens()
-        packed: list[str] = []
-        current = ""
-        for text in texts:
+        packed: list[tuple[str, list[int]]] = []
+        current, pages = "", set[int]()
+        for text, piece_pages in pieces:
             candidate = f"{current}\n\n{text}" if current else text
             if current and self.tokenizer.count_tokens(candidate) > limit:
-                packed.append(current)
-                current = text
+                packed.append((current, sorted(pages)))
+                current, pages = text, set(piece_pages)
             else:
-                current = candidate
+                current, pages = candidate, pages | set(piece_pages)
         if current:
-            packed.append(current)
+            packed.append((current, sorted(pages)))
         return packed

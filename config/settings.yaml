@@ -6,6 +6,7 @@ paths:
   processed_dir: data/processed
   vector_db_dir: data/vector_db
   eval_questions: config/eval_questions.yaml   # known-answer questions for `eval`
+  reports: config/reports.yaml                 # institution, title, date per report (chunk headers)
 
 ingestion:
   force_rebuild: false
@@ -27,6 +28,13 @@ vector_store:
 
 retrieval:
   top_k: 5
+
+reranking:                # cross-encoder over the vector top `candidates`, see D-018
+  enabled: true           # false = plain vector search; the reranker model is never loaded
+  model_name: cross-encoder/ms-marco-MiniLM-L-6-v2  # BAAI/bge-reranker-v2-m3: more accurate, ~20x slower on CPU
+  candidates: 20
+  device: null            # null = auto (cuda > mps > cpu)
+  batch_size: 16
 
 api:
   host: 127.0.0.1         # 0.0.0.0 to reach it from other machines

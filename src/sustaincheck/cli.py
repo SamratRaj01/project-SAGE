@@ -5,12 +5,16 @@ from typing import Annotated
 
 import typer
 
-from sustaincheck.config import get_settings
+from sustaincheck.config import get_settings, without_reranking
 from sustaincheck.logging_setup import setup_logging
 
 app = typer.Typer(
     help="SustainCheck: build the report library and search it.", no_args_is_help=True
 )
+
+NoRerank = Annotated[
+    bool, typer.Option("--no-rerank", help="Search without the reranker for this run.")
+]
 
 
 @app.callback()
@@ -40,10 +44,19 @@ def ingest(
 ) -> None:
     """Build the report library: parse -> chunk -> embed -> store."""
     from sustaincheck.factory import build_chunker, build_embedder, build_store
-    from sustaincheck.pipelines.build_library import discover_reports, ingest_reports
+    from sustaincheck.pipelines.build_library import (
+        check_reports,
+        discover_reports,
+        ingest_reports,
+    )
 
     settings = get_settings()
     paths = [p.resolve() for p in pdfs] if pdfs else discover_reports(settings)
+    try:
+        check_reports(paths, settings)
+    except (FileNotFoundError, ValueError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
     results = ingest_reports(
         paths,
         settings,
@@ -63,17 +76,22 @@ def search(
     k: Annotated[int | None, typer.Option("-k", help="Number of results.")] = None,
     source: Annotated[str | None, typer.Option(help="Only search this report.")] = None,
     full: Annotated[bool, typer.Option("--full", help="Print whole chunks.")] = False,
+    no_rerank: NoRerank = False,
 ) -> None:
     """Search the report library."""
     from sustaincheck.factory import build_retriever
 
-    results = build_retriever(get_settings()).search(query, k=k, source=source)
+    settings = without_reranking(get_settings()) if no_rerank else get_settings()
+    results = build_retriever(settings).search(query, k=k, source=source)
     if not results:
         typer.echo("No results. Has the library been built? Run `sustaincheck ingest`.")
         raise typer.Exit(1)
     for rank, r in enumerate(results, 1):
         text = r.text if full else r.text[:300].replace("\n", " ") + "..."
-        typer.echo(f"\n#{rank} [{r.score:.3f}] {r.id}\n{text}")
+        scores = f"{r.score:.3f}"
+        if r.rerank_score is not None:
+            scores += f" | rerank {r.rerank_score:.3f}"
+        typer.echo(f"\n#{rank} [{scores}] {r.id}\n{text}")
 
 
 @app.command()
@@ -95,12 +113,17 @@ def evaluate(
     source: Annotated[
         str | None, typer.Option(help="Report to check. Default: every report in the library.")
     ] = None,
+    no_rerank: NoRerank = False,
 ) -> None:
     """Run retrieval checks: sanity, self-retrieval, relevance gap, known-answer questions."""
     from sustaincheck.evaluation import retrieval_checks as checks
     from sustaincheck.factory import build_retriever
 
-    settings = get_settings()
+    settings = without_reranking(get_settings()) if no_rerank else get_settings()
+    rr = settings.reranking
+    typer.echo(
+        f"Reranking: on ({rr.model_name}, top {rr.candidates})" if rr.enabled else "Reranking: off"
+    )
     retriever = build_retriever(settings)
     questions = checks.load_known_answers(settings.paths.eval_questions)
     sources = [source] if source else retriever.store.list_sources()
@@ -133,11 +156,12 @@ def evaluate(
             typer.echo("  WARNING: unrelated query scored as high as a relevant one.")
 
         if items := questions.get(src):
-            ka = checks.known_answers(retriever, src, items)
-            hits = ", ".join(f"hit@{k} {v:.0%}" for k, v in ka.hit_at.items())
-            typer.echo(f"Known answers ({ka.total} questions): {hits}, MRR {ka.mrr:.2f}")
-            for qa in ka.misses:
-                typer.echo(f"  missed: {qa.question} [{qa.answer}]")
+            by_kind = checks.known_answers_by_kind(retriever, src, items)
+            for kind, ka in by_kind.items():
+                hits = ", ".join(f"hit@{k} {v:.0%}" for k, v in ka.hit_at.items())
+                typer.echo(f"Known answers [{kind}] ({ka.total}): {hits}, MRR {ka.mrr:.2f}")
+            for qa in by_kind["all"].misses:
+                typer.echo(f"  missed ({qa.kind}): {qa.question} [{qa.answer}]")
 
 
 if __name__ == "__main__":

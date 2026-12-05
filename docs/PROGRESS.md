@@ -20,6 +20,10 @@ Newest first. Update at the end of each work session: what was done, what's next
 - [ ] `POST /api/check` once Pipeline 2 works, then the "Check a draft" screen in
   `frontend/src/features/check/` (M3)
 - [ ] Dockerfiles + compose for the two-container hosting shape (D-015), when hosting is needed
+- [ ] Server sizing: test bge-reranker-v2-m3 against MiniLM on real drafts (D-018: v2-m3 finds
+  the two everyday misses but costs ~3.3 s per query on CPU)
+- [ ] Stage 2 of the chunk header: STARS section path (impact area > credit > indicator),
+  measured on its own (design spec, `docs/superpowers/specs/2026-12-04-chunk-stamp-design.md`)
 
 ## Blockers / waiting on
 
@@ -29,6 +33,40 @@ Newest first. Update at the end of each work session: what was done, what's next
 - LLM API credits / key
 
 ## Log
+
+### 2026-12-04
+- Named-institution queries missed: "what was the electricity usage of snhu" ranked the answer
+  31st, without "of snhu" 1st. The answer tables never say SNHU; 88 narrative chunks do.
+- Chunk header (D-017): every chunk carries its report's institution, title, date and PDF pages
+  (`config/reports.yaml`, `ChunkHeader` in `schemas.py`), embedded above the body; Chroma metadata
+  gets the report fields and pages. Ingest re-embeds when the header or chunking changes, without
+  `--force`, and stops before parsing if a report has no `reports.yaml` entry.
+- Cross-encoder reranking (D-018): the vector top 20 reranked by MiniLM on header + body.
+  `reranking.enabled` switches it off; `search` / `eval` take `--no-rerank`. The search page
+  shows the reranker score when there is one.
+- Eval questions now have a `kind`; 21 everyday and claim questions added (37 in all).
+- Eval runs (`data/processed/eval-*.txt`, top 5; everyday + claim pooled):
+
+  | Run | Report wording (16) hit@3 / MRR | Everyday + claim (21) hit@3 / MRR |
+  |---|---|---|
+  | 1 Before | 56% / 0.42 | 43% / 0.35 |
+  | 2 Header | 94% / 0.77 | 81% / 0.79 |
+  | 3 Header + MiniLM | 100% / 0.92 | 90% / 0.79 |
+
+- Tested and not taken (design spec): BM25 and hybrid (no gain on top of a reranker),
+  bge-reranker-base and Qwen3-Reranker (worse than MiniLM). bge-reranker-v2-m3 is best (95% / 0.91
+  on everyday + claim) but ~20x slower; MiniLM is the default for now (Samrat).
+- Review fixes: `sentence-transformers>=4.0`; the relevance gap reads the best cosine (0.506
+  with or without the reranker); `reports.yaml` rejects misspelled keys. Then the review's minors:
+  `ingest` checks `reports.yaml` before loading any model and prints a one-line error; the
+  retriever takes any `Reranker` (protocol); header month names no longer follow the locale;
+  reranker scores under 0.005 show as "<0.01"; `reports.yaml` is on the diagram.
+- Design pass (D-019): `interfaces.py` protocols (Chunker, Embedder, VectorStore, Reranker); only
+  `factory.py` imports concrete classes, enforced by `tests/test_architecture.py`;
+  `Retriever.vector_search` for cosine-only results.
+- 77 Python tests, 31 frontend tests pass. Design and plan:
+  `docs/superpowers/specs/2026-12-04-chunk-stamp-design.md`,
+  `docs/superpowers/plans/2026-12-04-chunk-header-rerank.md`.
 
 ### 2026-12-03
 - Frontend (D-015): separate `frontend/` app (Vite + React + TypeScript). API layer

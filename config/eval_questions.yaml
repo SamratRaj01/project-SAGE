@@ -1,6 +1,7 @@
 # Known-answer questions for `sustaincheck eval`, grouped by source id (PDF stem).
 # A question counts as answered when `answer` appears verbatim in a retrieved chunk,
-# so use the value exactly as the report prints it.
+# so use the value exactly as the report prints it. `kind`: report (default, the report's own
+# wording), everyday (how people ask) or claim (a draft-style statement).
 
 SNHU_STARS_2026:
   - question: What overall STARS score did SNHU get?
@@ -35,3 +36,25 @@ SNHU_STARS_2026:
     answer: "2,670.08"
   - question: What are SNHU's market-based Scope 2 emissions from purchased electricity?
     answer: "3,135.57"
+  # everyday wording and draft-style claims, mixing "SNHU", the full name and no name
+  - {question: "What was the electricity usage of SNHU?", answer: "12,886.625", kind: everyday}
+  - {question: "How much electricity does Southern New Hampshire University use?", answer: "12,886.625", kind: everyday}
+  - {question: "How much water does the university use each year?", answer: "4,151,402,773", kind: everyday}
+  - {question: "How much water does each person at SNHU use?", answer: "16,298.6", kind: everyday}
+  - {question: "How much energy does Southern New Hampshire University use in total?", answer: "27,252.345", kind: everyday}
+  - {question: "How much of SNHU's energy is renewable?", answer: "0.2003864", kind: everyday}
+  - {question: "How many students does Southern New Hampshire University have?", answer: "249,831", kind: everyday}
+  - {question: "How many people work at SNHU?", answer: "4,878", kind: everyday}
+  - {question: "How many SNHU students live on campus?", answer: "0.56", kind: everyday}
+  - {question: "How many students take classes only online?", answer: "96.15", kind: everyday}
+  - {question: "What rating did Southern New Hampshire University get in STARS?", answer: "53.98", kind: everyday}
+  - {question: "What are the university's emissions from purchased electricity?", answer: "3,135.57", kind: everyday}
+  - {question: "How much greenhouse gas comes from heating SNHU's buildings?", answer: "2,670.08", kind: everyday}
+  - {question: "SNHU consumed 12,886 MWh of electricity.", answer: "12,886.625", kind: claim}
+  - {question: "Southern New Hampshire University earned a STARS Silver rating with a score of 53.98.", answer: "53.98", kind: claim}
+  - {question: "About 20% of SNHU's energy comes from renewable sources.", answer: "0.2003864", kind: claim}
+  - {question: "Over 96% of SNHU students study online.", answer: "96.15", kind: claim}
+  - {question: "SNHU serves nearly 250,000 students.", answer: "249,831", kind: claim}
+  - {question: "Southern New Hampshire University's Scope 2 emissions were 3,135 metric tons of CO2e.", answer: "3,135.57", kind: claim}
+  - {question: "SNHU's yearly water use tops 4 billion.", answer: "4,151,402,773", kind: claim}
+  - {question: "Most SNHU academic departments (83%) offer sustainability courses.", answer: "82.758", kind: claim}

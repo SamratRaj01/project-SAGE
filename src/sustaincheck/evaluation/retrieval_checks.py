@@ -23,16 +23,16 @@ class SanityReport:
 def sanity_check(retriever: Retriever, source: str) -> SanityReport:
     _, _, vecs = retriever.store.get_embeddings(source)
     if len(vecs) == 0:
-        raise AssertionError(f"No vectors stored for {source}. Run `sustaincheck ingest` first.")
+        raise RuntimeError(f"No vectors stored for {source}. Run `sustaincheck ingest` first.")
     expected_dim = retriever.embedder.dimension
     if vecs.shape[1] != expected_dim:
-        raise AssertionError(f"Bad dimension {vecs.shape[1]}, model gives {expected_dim}")
+        raise RuntimeError(f"Bad dimension {vecs.shape[1]}, model gives {expected_dim}")
     if np.isnan(vecs).any():
-        raise AssertionError("NaNs in stored embeddings")
+        raise RuntimeError("NaNs in stored embeddings")
     norms = np.linalg.norm(vecs, axis=1)
     # fp16/bf16 models give norms like 0.998-1.004
     if not np.allclose(norms, 1.0, atol=1e-2):
-        raise AssertionError(
+        raise RuntimeError(
             f"Vectors not normalised (min {norms.min():.3f}, max {norms.max():.3f})"
         )
 
@@ -91,8 +91,9 @@ def relevance_gap(
     relevant_query: str = "What STARS rating and score did SNHU receive?",
     unrelated_query: str = "How do I bake sourdough bread at home?",
 ) -> RelevanceGapReport:
-    rel = retriever.search(relevant_query, k=1, source=source)[0].score
-    unr = retriever.search(unrelated_query, k=1, source=source)[0].score
+    # cosine only: the reranker's top pick may not be the closest vector
+    rel = retriever.vector_search(relevant_query, k=1, source=source)[0].score
+    unr = retriever.vector_search(unrelated_query, k=1, source=source)[0].score
     return RelevanceGapReport(relevant_query, unrelated_query, rel, unr)
 
 
@@ -124,3 +125,13 @@ def known_answers(
     mrr = sum(1 / r for r in ranks if r) / n
     misses = [qa for qa, r in zip(items, ranks, strict=True) if r is None]
     return KnownAnswerReport(n, hit_at, mrr, misses)
+
+
+def known_answers_by_kind(
+    retriever: Retriever, source: str, items: list[KnownAnswer], k: int = 5
+) -> dict[str, KnownAnswerReport]:
+    reports = {"all": known_answers(retriever, source, items, k)}
+    for kind in ("report", "everyday", "claim"):
+        if group := [qa for qa in items if qa.kind == kind]:
+            reports[kind] = known_answers(retriever, source, group, k)
+    return reports

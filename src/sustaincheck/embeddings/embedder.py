@@ -7,7 +7,7 @@ import numpy as np
 logger = logging.getLogger(__name__)
 
 
-class Embedder:
+class SentenceTransformerEmbedder:
     """Qwen3-Embedding is asymmetric: queries need the "query" prompt, documents don't.
     Always use embed_documents for chunks and embed_query for searches."""
 
