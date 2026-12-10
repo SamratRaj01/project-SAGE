@@ -1,0 +1,6 @@
+# One entry per report (source id = PDF file name without .pdf). Ingest stops if one is missing.
+SNHU_STARS_2026:
+  institution: Southern New Hampshire University
+  short_name: SNHU
+  title: STARS Report
+  date: 2026-02-26    # date submitted, from the cover page

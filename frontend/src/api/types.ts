@@ -5,6 +5,8 @@ export interface SearchResult {
   source: string
   chunk_index: number
   score: number
+  header?: string | null
+  rerank_score?: number | null
 }
 
 export interface SearchRequest {

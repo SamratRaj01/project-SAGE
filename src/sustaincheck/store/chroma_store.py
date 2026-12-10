@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import chromadb
 import numpy as np
@@ -26,6 +27,13 @@ class ChromaVectorStore:
 
     def get_ids(self, source: str) -> list[str]:
         return self._collection.get(where={"source": source}, include=[])["ids"]
+
+    def get_records(self, source: str) -> dict[str, tuple[str, dict[str, Any]]]:
+        got = self._collection.get(where={"source": source}, include=["documents", "metadatas"])
+        docs, metas = got["documents"] or [], got["metadatas"] or []
+        return {
+            id_: (doc, dict(meta)) for id_, doc, meta in zip(got["ids"], docs, metas, strict=True)
+        }
 
     def list_sources(self) -> list[str]:
         metadatas = self._collection.get(include=["metadatas"])["metadatas"] or []
@@ -73,6 +81,7 @@ class ChromaVectorStore:
                 source=meta["source"],
                 chunk_index=meta["chunk_index"],
                 score=self._to_similarity(dist),
+                header=meta.get("header"),
             )
             for id_, text, meta, dist in zip(
                 res["ids"][0],

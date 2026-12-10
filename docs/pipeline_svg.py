@@ -48,7 +48,7 @@ def section(x, y, s):
 
 # header + legend
 text(40, 44, "SustainCheck · pipeline overview", 20, "700")
-text(40, 64, "Status as of Dec 3 2026. Planned stages are dashed and marked *.", 12, fill=MUTED)
+text(40, 64, "Status as of Dec 4 2026. Planned stages are dashed and marked *.", 12, fill=MUTED)
 
 lx, ly = 790, 108
 section(lx, ly, "LEGEND")
@@ -77,7 +77,7 @@ section(40, ay - 12, "1 · BUILD LIBRARY  ·  runs when a report changes")
 box(COLS[0], ay, BW, BH, ["Report PDF", "data/raw"])
 box(COLS[1], ay, BW, BH, ["Parse", "Docling document", "JSON cached"])
 box(COLS[2], ay, BW, BH, ["Chunk", "Docling Hybrid", "≤256 Qwen3 tokens"])
-box(COLS[3], ay, BW, BH, ["Embed", "Qwen3 · documents"])
+box(COLS[3], ay, BW, BH, ["Embed", "Qwen3 · header + body"])
 for a, b in zip(COLS[:3], COLS[1:4], strict=True):
     path([(a + BW, ay + BH / 2), (b - 4, ay + BH / 2)])
 
@@ -96,6 +96,16 @@ path([(COLS[3] + 70, ay + BH), (COLS[3] + 70, iy - 4)])
 text(COLS[3] + 78, ay + BH + 30, "vectors + metadata", 11, fill=MUTED)
 path([(COLS[1] + 70, ay + BH), (COLS[1] + 70, iy - 4)], planned=True)
 text(COLS[1] + 78, ay + BH + 30, "facts*", 11, fill=MUTED)
+# report identity goes into every chunk's header
+box(COLS[0], iy, BW, BH, ["Report info", "config/reports.yaml", "name · title · date"])
+path(
+    [
+        (COLS[0] + 70, iy),
+        (COLS[0] + 70, ay + BH + 12),
+        (COLS[2] + 70, ay + BH + 12),
+        (COLS[2] + 70, ay + BH + 4),
+    ]
+)
 
 # 2 · check a draft
 by = 400
@@ -111,7 +121,7 @@ box(
     planned=True,
     llm=True,
 )
-box(COLS[3], by, BW, BH, ["Find evidence", "vector search", "facts · rerank*"])
+box(COLS[3], by, BW, BH, ["Find evidence", "vector · MiniLM rerank", "facts*"])
 box(
     COLS[4],
     by,

@@ -14,13 +14,14 @@ claims in drafts against approved, dated SNHU reports.
 
 ## Ground rules
 
-- **Basics first. Do not optimise the pipeline** (facts table, hybrid search, reranker, sqlite-vec,
-  chunking strategy) unless explicitly asked. Get each stage working end to end, then optimise.
+- **Basics first. Do not optimise the pipeline** (facts table, hybrid search, reranker tuning,
+  sqlite-vec, chunking strategy) unless explicitly asked. Get each stage working end to end, then optimise.
 - **Keep comments tight.** Only comment what's non-obvious and essential. No module docstrings,
   section dividers or comments restating the code. CLI command docstrings stay (they're `--help`).
-- **Modular, so teamwork has no friction.** One concern per package; modules talk only through
-  `schemas.py` types. Concrete classes get wired in `factory.py`, the single place to swap
-  implementations.
+- **Modular, so teamwork has no friction.** One concern per package; modules pass `schemas.py`
+  types and depend on the protocols in `interfaces.py` (Chunker, Embedder, VectorStore,
+  Reranker). Only `factory.py` imports the concrete classes, so it's the single place to swap
+  implementations (D-019; `tests/test_architecture.py` enforces it).
 - **Config only through `sustaincheck.config.get_settings()`.** Shared settings go in
   `config/settings.yaml`; machine-specific values and secrets go in `.env` (git-ignored). Env
   override: `SUSTAINCHECK_<SECTION>__<KEY>`. A new setting needs a field in `config.py` plus a YAML
@@ -36,8 +37,8 @@ make test      # unit tests: fake embedder + tokenizer, no model download, ~2s (
 make lint      # ruff (line length 100)
 make format
 sustaincheck ingest [PDF...] [--force]   # parse -> chunk -> embed -> store
-sustaincheck search "query" [-k N] [--source NAME] [--full]
-sustaincheck eval                        # sanity, self-retrieval, relevance gap, known answers
+sustaincheck search "query" [-k N] [--source NAME] [--full] [--no-rerank]
+sustaincheck eval [--no-rerank]          # sanity, self-retrieval, relevance gap, known answers
 sustaincheck config                      # resolved settings
 sustaincheck serve [--host H] [--port P] # FastAPI on api.host:api.port; /docs for the UI
 make dev       # API + frontend (Vite :5173, proxies /api); Ctrl+C stops both
@@ -45,10 +46,13 @@ make web-test  # frontend tests (Vitest); also: npm --prefix frontend run lint /
 ```
 
 Run `make lint test` before calling a change done (plus `make web-test`, frontend lint and build
-when `frontend/` changed). After pipeline changes, also run `sustaincheck eval`. Baseline on SNHU_STARS_2026 (HybridChunker, D-013): 372 chunks, self-retrieval
-top-1 60% / top-3 80% (low because STARS repeats template text), relevance gap ~0.43, known answers
-hit@3 56% / MRR 0.42 (16 questions in `config/eval_questions.yaml`; judge retrieval changes on
-this one). Add questions there when a new report is ingested.
+when `frontend/` changed). After pipeline changes, also run `sustaincheck eval`. Baseline on
+SNHU_STARS_2026 (header + MiniLM rerank, D-018): 372 chunks, known answers hit@3 100% / MRR 0.92 on
+the 16 report-wording questions and 90% / 0.79 on the 21 everyday + claim questions
+(`config/eval_questions.yaml`, each with a `kind`; judge retrieval changes on these, per kind),
+relevance gap ~0.51 (cosine, unchanged by the reranker), self-retrieval top-1 90% / top-3 95% (a
+sanity check). `eval --no-rerank` gives the vector-only numbers (D-017: 94% / 0.77 and 81% / 0.79).
+Add questions there when a new report is ingested.
 
 No deprecated APIs, including ones only the type checker flags (e.g. `@asynccontextmanager` with
 `-> AsyncIterator[...]`; use `AsyncGenerator[..., None]`). These never warn at runtime, so also
@@ -59,14 +63,21 @@ check Pylance diagnostics on changed files.
 ```
 src/sustaincheck/
   config.py                 pydantic-settings: init > env > .env > settings.yaml > defaults
-  schemas.py                Chunk, SearchResult, IngestResult
-  factory.py                build_embedder / build_store / build_retriever
+  schemas.py                ReportInfo, ChunkHeader (rendered above each chunk when embedding),
+                            Chunk, SearchResult, IngestResult
+  interfaces.py             Protocols the pipeline depends on (D-019)
+  factory.py                build_chunker / build_embedder / build_store / build_reranker /
+                            build_retriever: the only module importing concrete classes
   cli.py                    typer app; heavy imports stay inside commands
   ingestion/parser.py       PDF -> DoclingDocument (cached JSON in data/processed)
-  ingestion/chunker.py      Docling HybridChunker, embedding-model tokens, heading-prefixed, packed
-  embeddings/embedder.py    Qwen3-Embedding-0.6B via sentence-transformers
+  ingestion/reports.py      config/reports.yaml -> ReportInfo per report (ingest stops if missing)
+  ingestion/chunker.py      Docling HybridChunker, embedding-model tokens, heading-prefixed, packed,
+                            PDF pages per chunk
+  embeddings/embedder.py    SentenceTransformerEmbedder (Qwen3-Embedding-0.6B)
   store/chroma_store.py     Chroma persistent client, cosine; replace_source() per report
-  retrieval/retriever.py    embed query -> top-k
+  reranking/cross_encoder.py  cross-encoder scores (query, header + body) pairs, 0-1 (D-018)
+  retrieval/retriever.py    embed query -> top-k; with a reranker: vector top `candidates`,
+                            reranked, top-k (`reranking.enabled` switches it off)
   pipelines/build_library.py  Pipeline 1 (reports -> library)
   evaluation/retrieval_checks.py
   api/app.py                create_app(retriever=None): builds the retriever once in lifespan;
@@ -85,8 +96,11 @@ Gotchas:
 - Qwen3 is asymmetric. Use `embed_query` for searches (adds the "query" prompt) and
   `embed_documents` for chunks. Mixing them up silently degrades retrieval.
 - The source id is the PDF stem (`SNHU_STARS_2026`). Chunk ids are `{source}_chunk_{i}`.
-- `ingest` skips a report when its stored ids match the fresh chunk ids. Use `--force` after
-  changing the embedding model or any chunking setting (the ids can match while the text differs).
+- `ingest` skips a report only when its stored ids, texts and metadata all match the fresh chunks,
+  so chunking or `config/reports.yaml` changes re-embed on their own. Use `--force` after changing
+  the embedding model. A new report needs a `config/reports.yaml` entry or ingest stops.
+- The header is embedded but never stored in `Chunk.text` (snippets and the eval's verbatim
+  answer check read the body). Build embedded text with `Chunk.search_text()`.
 - Keep `always_emit_headings=True` in the chunker. Without it, a heading followed directly by
   another heading is silently dropped; in STARS that loses the cover line (date, rating, score).
 - Docling conversion takes minutes. The cached JSON in `data/processed/` is reused when present,
