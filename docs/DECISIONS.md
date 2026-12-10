@@ -254,3 +254,23 @@ component, and checks that each concrete class and test fake has its protocol's 
 checker is installed, so that test is the guard). Protocols are structural: a missing method is
 caught by that test, a wrong signature only by a type checker.
 
+
+### D-020 · Admin uploads: every document must be marked before it enters the library · 2026-12-10
+**Context:** Reports are added from the command line, with their details typed into
+`config/reports.yaml`; ingest stops if an entry is missing. A future admin upload site would
+replace that file edit, and an unmarked or misdated report would mislabel every passage in it.
+**Decision:** When an upload site is built, it must require each document's institution, title and
+date (the `ReportInfo` fields) before ingest, the same rule as today. Details read from the cover
+may pre-fill the form, but a person confirms them. Not built yet.
+**Consequences:** No path into the library skips the marking. The details need a home the site can
+write to (today: `reports.yaml`). The app has no login (D-016), so who may upload has to be
+decided before the site is built.
+
+### D-021 · A changed PDF invalidates its cached Docling JSON · 2026-12-10
+**Context:** Docling output was reused whenever the JSON existed, so a corrected PDF saved under the
+same name was silently ignored unless someone ran `ingest --force`.
+**Decision:** `load_document` compares the PDF's SHA-256 with `origin.binary_hash`, which Docling
+already stores in the JSON (low 64 bits), and parses again when they differ. The cache is still used
+when the PDF is absent or the JSON records no hash. Amends D-005's caching rule.
+**Consequences:** Updating a report means replacing the PDF and running `sustaincheck ingest`. The
+whole report is still re-embedded when any chunk changes. Existing caches need no migration.
