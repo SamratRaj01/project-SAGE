@@ -2,7 +2,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from sustaincheck.api.app import create_app
+from sustaincheck.interfaces import LLMError
 from sustaincheck.retrieval.retriever import Retriever
+from sustaincheck.schemas import CheckResult, ExtractedClaims
 
 
 @pytest.fixture
@@ -46,3 +48,72 @@ def test_search_returns_rerank_fields(store, fake_embedder, fake_reranker, make_
     with TestClient(app) as c:
         body = c.post("/api/search", json={"query": "a text 0"}).json()
     assert body[0]["rerank_score"] is not None and body[0]["header"].startswith("Southern")
+
+
+DRAFT = "We earned a Gold rating."
+
+
+class ScriptedCheck:
+    """Lists one claim, then finds no source for it."""
+
+    model = "scripted"
+
+    def complete(self, *, system, user, schema):
+        if schema is ExtractedClaims:
+            claim = {"text": "SNHU earned a Gold rating", "quote": DRAFT, "type": "rating"}
+            return schema.model_validate({"claims": [claim]})
+        fields = dict.fromkeys(["passage", "quote", "reason", "rewrite"])
+        return schema(numbers=[], explanation="", verdict="no_source_found", **fields)
+
+
+class FailingLLM:
+    model = "failing"
+
+    def complete(self, *, system, user, schema):
+        raise LLMError("usage limit reached")
+
+
+@pytest.fixture
+def post_check(retriever, store, fake_embedder, make_chunks):
+    def post(text, llm, library=True):
+        if library:
+            chunks = make_chunks("a", ["a text"])
+            store.replace_source(chunks, fake_embedder.embed_documents(["a text"]))
+        with TestClient(create_app(retriever, llm)) as c:
+            return c.post("/api/check", json={"text": text})
+
+    return post
+
+
+def test_check_returns_a_verdict_per_claim(post_check):
+    res = post_check(DRAFT, ScriptedCheck())
+    assert res.status_code == 200
+    result = CheckResult.model_validate(res.json())
+    assert [(c.quote, c.result.verdict) for c in result.claims] == [(DRAFT, "no_source_found")]
+
+
+@pytest.mark.parametrize("text", ["", "  \n ", "word " * 5001, "x" * 100_001])
+def test_check_refuses_a_bad_draft(post_check, text):
+    # FailingLLM: a 422 also shows the LLM was never called
+    assert post_check(text, FailingLLM()).status_code == 422
+
+
+def test_check_passes_on_the_llm_error(post_check):
+    res = post_check(DRAFT, FailingLLM())
+    assert (res.status_code, res.json()["detail"]) == (502, "usage limit reached")
+
+
+def test_check_refuses_an_empty_library(post_check):
+    # otherwise every claim would come back as "no source found"
+    res = post_check(DRAFT, ScriptedCheck(), library=False)
+    assert res.status_code == 503 and "sustaincheck ingest" in res.json()["detail"]
+
+
+def test_search_works_without_an_api_key_and_check_explains(client, monkeypatch):
+    def no_key(settings):
+        raise ValueError("No Gemini API key.")
+
+    monkeypatch.setattr("sustaincheck.api.app.build_llm", no_key)
+    assert client.post("/api/search", json={"query": "x"}).status_code == 200
+    res = client.post("/api/check", json={"text": DRAFT})
+    assert (res.status_code, res.json()["detail"]) == (503, "No Gemini API key.")

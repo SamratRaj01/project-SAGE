@@ -319,3 +319,17 @@ and 2/6 false alarms; second unseen set, after fixes, 7/8 and 2/8; all 42 drafts
 false alarms are search misses (the passage isn't in the top 20). A claim without digits that the LLM
 misses isn't reported anywhere. `no_source_found` after a failed check explains itself; otherwise it
 carries nothing.
+
+### D-025 · One request per draft check · 2026-12-10
+**Context:** Stage 3 of the claim-check design: the API route and the screen. A check takes about 5 s
+per claim.
+**Decision:** `POST /api/check` takes `{text}` and answers with the whole `CheckResult` when done; the
+screen shows a spinner that says how long to expect. Considered: streaming claims as they finish, or
+a background job with polling. Both show progress but add state to the API and frontend; basics
+first. The LLM client is built per check, so a missing key leaves search working. An empty library
+is refused (503), because every claim would come back as "No source found". LLM failures are 502
+with the reason, and the frontend now shows the reason of any 5xx that has one. Both screens stay
+mounted, so switching doesn't lose a draft or a running check; no router.
+**Consequences:** Leaving the page doesn't stop a check that has started, so it is still paid for. A long
+draft can outlast a proxy timeout when hosted; streaming or parallel checks would fix that. The
+screen tells users the draft goes to Google Gemini.

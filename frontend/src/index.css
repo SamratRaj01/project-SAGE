@@ -9,6 +9,9 @@
   --error: #9b2c2c;
   --error-bg: #fdf2f2;
   --error-border: #f0c4c4;
+  --warn: #8a5300;
+  --warn-bg: #fdf3e1;
+  --ok-bg: #e6f2eb;
   --radius: 10px;
 
   font: 16px/1.55 system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -29,6 +32,9 @@
     --error: #f2a7a7;
     --error-bg: #2a1717;
     --error-border: #5a2a2a;
+    --warn: #efbf73;
+    --warn-bg: #33270f;
+    --ok-bg: #1a2f24;
   }
 }
 
@@ -42,13 +48,15 @@ body {
 
 input,
 select,
+textarea,
 button {
   font: inherit;
   color: inherit;
 }
 
 input,
-select {
+select,
+textarea {
   padding: 0.5rem 0.7rem;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -57,6 +65,7 @@ select {
 
 input:focus-visible,
 select:focus-visible,
+textarea:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

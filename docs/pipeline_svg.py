@@ -149,7 +149,7 @@ text(COLS[1] + 78, 356, "number / date lookup*", 11, fill=MUTED)
 # 3 · serve
 cy = 540
 section(40, cy - 12, "3 · SERVE  ·  long-running, model loaded once")
-box(COLS[0], cy, BW, BH, ["Web UI", "React · search page", "Check screen*"])
+box(COLS[0], cy, BW, BH, ["Web UI", "React · draft check", "report search"])
 out.append(
     f'<rect x="{COLS[2]}" y="{cy}" width="{COLS[4] + BW - COLS[2]}" height="{BH + 16}" rx="8" '
     f'fill="{BOX_FILL}" stroke="{INK}" stroke-width="1.5"/>'
@@ -163,7 +163,7 @@ text(
     anchor="middle",
 )
 chip_y, chip_h = cy + 12, 34
-box(COLS[2] + 5, chip_y, 130, chip_h, ["POST /api/check*"], planned=True, rx=6)
+box(COLS[2] + 5, chip_y, 130, chip_h, ["POST /api/check"], rx=6)
 box(COLS[3] + 5, chip_y, 130, chip_h, ["POST /api/search"], rx=6)
 box(COLS[4] + 5, chip_y, 130, chip_h, ["GET /api/health"], rx=6)
 
@@ -176,14 +176,13 @@ text(COLS[3] + 78, by + BH + 30, "retriever.search()", 11, fill=MUTED)
 
 gy = 500
 path(
-    [(COLS[2] + 70, chip_y), (COLS[2] + 70, gy), (COLS[0] + 70, gy), (COLS[0] + 70, by + BH + 4)],
-    planned=True,
+    [(COLS[2] + 70, chip_y), (COLS[2] + 70, gy), (COLS[0] + 70, gy), (COLS[0] + 70, by + BH + 4)]
 )
-text(COLS[0] + 78, gy - 6, "draft text*", 11, fill=MUTED)
+text(COLS[0] + 78, gy - 6, "draft text", 11, fill=MUTED)
 
 rx_ = COLS[6] + 70
-path([(rx_, by + BH), (rx_, cy + 40), (COLS[4] + BW + 4, cy + 40)], planned=True)
-text(rx_ - 8, cy + 32, "verdicts + sources + rewrites*", 11, fill=MUTED, anchor="end")
+path([(rx_, by + BH), (rx_, cy + 40), (COLS[4] + BW + 4, cy + 40)])
+text(rx_ - 8, cy + 32, "verdicts + sources + rewrites", 11, fill=MUTED, anchor="end")
 
 ARIA = (
     "SustainCheck pipeline: reports are parsed, chunked and embedded into a shared library; "

@@ -102,12 +102,12 @@
 <text x="40" y="528" font-size="12" font-weight="700" fill="#59636e" text-anchor="start">3 · SERVE  ·  long-running, model loaded once</text>
 <rect x="40" y="540" width="140" height="70" rx="8" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
 <text x="110.0" y="563.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Web UI</text>
-<text x="110.0" y="579.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">React · search page</text>
-<text x="110.0" y="595.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">Check screen*</text>
+<text x="110.0" y="579.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">React · draft check</text>
+<text x="110.0" y="595.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">report search</text>
 <rect x="380" y="540" width="480" height="86" rx="8" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
 <text x="620.0" y="616" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">FastAPI · sustaincheck serve</text>
-<rect x="385" y="552" width="130" height="34" rx="6" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="450.0" y="573.0" font-size="13" font-weight="600" fill="#59636e" text-anchor="middle">POST /api/check*</text>
+<rect x="385" y="552" width="130" height="34" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="450.0" y="573.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">POST /api/check</text>
 <rect x="555" y="552" width="130" height="34" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
 <text x="620.0" y="573.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">POST /api/search</text>
 <rect x="725" y="552" width="130" height="34" rx="6" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
@@ -116,8 +116,8 @@
 <text x="280.0" y="567.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">HTTP · JSON · /api</text>
 <path d="M620 552 L620 474" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
 <text x="628" y="500" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">retriever.search()</text>
-<path d="M450 552 L450 500 L110 500 L110 474" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ghost)"/>
-<text x="118" y="494" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">draft text*</text>
-<path d="M1130 470 L1130 580 L864 580" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ghost)"/>
-<text x="1122" y="572" font-size="11" font-weight="normal" fill="#59636e" text-anchor="end">verdicts + sources + rewrites*</text>
+<path d="M450 552 L450 500 L110 500 L110 474" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="118" y="494" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">draft text</text>
+<path d="M1130 470 L1130 580 L864 580" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="1122" y="572" font-size="11" font-weight="normal" fill="#59636e" text-anchor="end">verdicts + sources + rewrites</text>
 </svg>

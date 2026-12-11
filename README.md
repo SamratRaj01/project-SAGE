@@ -4,10 +4,10 @@ Checks sustainability claims in SNHU drafts against approved SNHU reports.
 Plan: `docs/PROJECT_PLAN.md` · Status: `docs/PROGRESS.md` · Why things are the way they are: `docs/DECISIONS.md`.
 Conventions for contributors and Claude Code: `CLAUDE.md`.
 
-**Current status: MVP, retrieval only.** Reports are parsed, chunked, embedded and searchable.
-A React frontend (`frontend/`) searches the library. Claim extraction, verdicts and the
-"Check a draft" screen come next. Nothing is optimised yet: no facts
-table, no hybrid search and no reranker.
+**Current status: working prototype.** Reports are parsed, chunked, embedded and searchable. Paste a
+draft into the React frontend (`frontend/`) and each claim gets a verdict, its source and, if it
+needs a fix, suggested wording. Checking needs a Gemini key in `.env`; searching doesn't. Nothing is
+optimised yet: no facts table and no hybrid search.
 
 ![SustainCheck pipeline overview](docs/pipeline.svg)
 
@@ -114,9 +114,11 @@ src/sustaincheck/
   embeddings/embedder.py      text -> vectors (handles Qwen3 query prompt)
   store/chroma_store.py       persist + search vectors
   retrieval/retriever.py      query -> top-k chunks
+  claims/, llm/, verification/  draft -> claims, the LLM client, claim + passages -> verdict
   pipelines/build_library.py  Pipeline 1: reports -> library
+  pipelines/check_draft.py    Pipeline 2: draft -> verdicts
   evaluation/retrieval_checks.py  sanity, self-retrieval, relevance-gap and known-answer checks
-  api/app.py                  FastAPI app: /api/health, /api/search (later /api/check)
+  api/app.py                  FastAPI app: /api/health, /api/search, /api/check
 tests/                        fast unit tests (fake embedder, no model download)
 ```
 
@@ -126,9 +128,7 @@ tests/                        fast unit tests (fake embedder, no model download)
   so people can work on different folders without conflicts.
 - **Swap implementations in `factory.py`.** For example, sqlite-vec replaces Chroma by adding
   `store/sqlite_store.py` with the same methods and changing `build_store`.
-- **New stages get their own package.** Planned: `claims/` (claim extraction), `verification/`
-  (verdicts), `llm/` (provider interface) and `pipelines/check_draft.py`. `api/` exists with `/api/search`;
-  `/api/check` gets added when Pipeline 2 works, with a Check screen in `frontend/`.
+- **New stages get their own package**, and a new screen gets its own folder in `frontend/src/features/`.
 - **Before pushing:** `make lint test`, plus `make web-test` and `npm --prefix frontend run lint`
   if you touched `frontend/`.
 - **Data stays out of git.** Internal reports may be confidential. Share them through the team

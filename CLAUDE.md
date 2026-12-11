@@ -60,7 +60,7 @@ No deprecated APIs, including ones only the type checker flags (e.g. `@asynccont
 `-> AsyncIterator[...]`; use `AsyncGenerator[..., None]`). These never warn at runtime, so also
 check Pylance diagnostics on changed files.
 
-## Architecture (current MVP: retrieval + search UI)
+## Architecture (prototype: draft check + search)
 
 ```
 src/sustaincheck/
@@ -92,10 +92,12 @@ src/sustaincheck/
   pipelines/check_draft.py  Pipeline 2 (draft -> CheckResult)
   evaluation/retrieval_checks.py
   evaluation/claim_checks.py  expected vs found claims and verdicts
-  api/app.py                create_app(retriever=None): builds the retriever once in lifespan;
+  api/app.py                create_app(retriever=None, llm=None): builds the retriever once in
+                            lifespan, the LLM client per check, so search needs no key (D-025);
                             routes under /api (D-015), no static files, no CORS
 frontend/src/               Vite + React + TS (D-015)
   api/                      the only code that calls fetch; types.ts mirrors schemas.py
+  features/check/           CheckPage (container), useCheck, claim cards
   features/search/          SearchPage (container), hooks, presentational components
   components/               shared presentational pieces
 ```
@@ -120,7 +122,7 @@ Gotchas:
 - A project path containing `:` breaks `python -m venv`. `make setup` handles it: the venv goes in
   `~/.venvs/sustaincheck` and `.venv` links to it. Either way, use `.venv`.
 
-- `check` and `eval-claims` send text to Google (paid key) and cost money; `make test` never does.
+- `check`, `/api/check` and `eval-claims` send text to Google (paid key) and cost money; `make test` never does.
   Unpublished drafts and internal reports need the Sustainability team's written permission first.
 - After changing a prompt or the checks in `verification/`, run `sustaincheck eval-claims` (~5 min).
   Baseline (D-024): 44/44 claims, 25/25 wrong claims caught, 2/19 false alarms.
@@ -128,6 +130,5 @@ Gotchas:
 
 ## Planned next (don't build ahead of the user asking)
 
-`/api/check` in `api/` and a Check screen in `frontend/src/features/check/`, on top of
-`pipelines/check_draft.py`. Design: `docs/superpowers/specs/2026-12-10-claim-check-design.md`. Code
-(not the LLM) compares numbers and verifies that quotes exist in the source.
+Content-based chunk matching and chunk versions (needs a design first). Other open items are in
+`docs/PROGRESS.md`.

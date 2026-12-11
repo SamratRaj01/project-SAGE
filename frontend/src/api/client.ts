@@ -30,8 +30,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   // the dev proxy answers 5xx with a non-JSON body while the backend is down or starting
   const body: unknown = await res.json().catch(() => null)
   if (res.ok) return body as T
-  if (res.status >= 500) throw new ApiError(res.status, UNREACHABLE)
-  throw new ApiError(res.status, detailMessage(body) ?? `Request failed (${res.status})`)
+  const fallback = res.status >= 500 ? UNREACHABLE : `Request failed (${res.status})`
+  throw new ApiError(res.status, detailMessage(body) ?? fallback)
 }
 
 export function apiGet<T>(path: string): Promise<T> {

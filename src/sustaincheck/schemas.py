@@ -180,6 +180,11 @@ class CheckResult(BaseModel):
     not_checked: list[TextSpan] = []
 
 
+class CheckRequest(BaseModel):
+    # a ceiling for text with no spaces; the real limit is checking.max_words
+    text: str = Field(max_length=100_000)
+
+
 class ExtractedClaim(BaseModel):
     """What the LLM returns for one claim. Free to change with the prompt."""
 

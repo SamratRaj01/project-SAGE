@@ -24,3 +24,24 @@
   color: var(--muted);
   font-size: 0.9rem;
 }
+
+.nav {
+  display: flex;
+  flex-basis: 100%;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.nav button {
+  padding: 0.25rem 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+}
+
+.nav button[aria-current='page'] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}

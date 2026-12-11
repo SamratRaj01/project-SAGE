@@ -8,15 +8,15 @@ Newest first. Update at the end of each work session: what was done, what's next
 |---|---|---|
 | M1 Planning and setup | Nov 22 | Done: proposals sent, repo set up |
 | M2 Development: library + claim detection + retrieval | Nov 29 | Done late: library, retrieval, claim extraction (D-022, D-023), test drafts |
-| M3 Working prototype: verdicts + "Check a draft" screen | Dec 6 | **Started.** Verdicts and suggested wording work from the command line (D-024); `/api/check` and the Check screen not started |
+| M3 Working prototype: verdicts + "Check a draft" screen | Dec 6 | Done late: verdicts and suggested wording (D-024), `/api/check` and the "Check a draft" screen (D-025) |
 | M4 Testing: 30+ labelled drafts, catch rate / false alarms | Dec 12 | **Started.** 42 self-written drafts, catch rate and false alarms measured; no real past drafts yet |
 | M5 Handover | Dec 14 | Not started |
 
 ## Next up
 
 - [ ] Real past drafts from the Sustainability team to add to `config/test_drafts.yaml`
-- [ ] `POST /api/check`, then the "Check a draft" screen in
-  `frontend/src/features/check/` (M3)
+- [ ] The quoted claim can leave out a word like "More than", so pasting the suggested wording over
+  it can read wrong ("More than less than 1%"). Fix in the extraction prompt, then `eval-claims`
 - [ ] Search misses behind the 2 false alarms: "natural gas" and "coal" values sit in a crowded
   passage that isn't in the top 20
 - [ ] Speed: claims are checked one at a time, ~5 s each
@@ -58,6 +58,9 @@ Newest first. Update at the end of each work session: what was done, what's next
   2/19 false alarms. Quote the unseen figures as the honest estimate. 176 Python tests pass.
 - Found: the report's renewable energy share `0.2003864` is 0.2% (54.61 of 27,252.345 MWh), not 20%.
   The eval question "About 20% of SNHU's energy..." is a wrong claim; kept as a retrieval test.
+- `POST /api/check` and the "Check a draft" screen (D-025), now the opening screen. Run in a browser
+  with real Gemini on a 4-claim draft: all four verdicts right, in under 30 s. 184 Python and 50
+  frontend tests pass.
 
 ### 2026-12-04
 - Named-institution queries missed: "what was the electricity usage of snhu" ranked the answer
