@@ -47,6 +47,8 @@ sustaincheck ingest                          # build the library from every repo
 sustaincheck ingest data/raw/X.pdf --force   # re-parse and re-embed one report
 sustaincheck search "What STARS rating did SNHU receive?" -k 5
 sustaincheck eval                            # retrieval checks, incl. known-answer questions
+sustaincheck check draft.txt                 # check a draft's claims (needs a Gemini key in .env)
+sustaincheck eval-claims                     # score the check on config/test_drafts.yaml
 sustaincheck config                          # print the resolved settings
 sustaincheck serve                           # web API on http://127.0.0.1:8000 (or `make serve`)
 ```

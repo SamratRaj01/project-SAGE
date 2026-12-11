@@ -7,6 +7,9 @@ export interface SearchResult {
   score: number
   header?: string | null
   rerank_score?: number | null
+  report_title?: string | null
+  report_date?: string | null
+  pages?: number[]
 }
 
 export interface SearchRequest {

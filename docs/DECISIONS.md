@@ -274,3 +274,48 @@ already stores in the JSON (low 64 bits), and parses again when they differ. The
 when the PDF is absent or the JSON records no hash. Amends D-005's caching rule.
 **Consequences:** Updating a report means replacing the PDF and running `sustaincheck ingest`. The
 whole report is still re-embedded when any chunk changes. Existing caches need no migration.
+
+### D-022 · Claim extraction: the LLM lists claims, code checks them · 2026-12-10
+**Context:** First half of Pipeline 2. Approved design:
+`docs/superpowers/specs/2026-12-10-claim-check-design.md`. There is no API key yet.
+**Decision:** `ClaimExtractor` asks an `LLMClient` (protocol) for claims with their exact words.
+Code drops a claim whose quote isn't in the draft and lists numbers no claim covers as
+`not_checked`; a number counts as covered only if the claim's own text states it. What the app
+returns (`CheckResult`, with `schema_version`) is separate from what the LLM returns
+(`ExtractedClaims`). Verdicts are the proposal's three; a plainly wrong claim is `needs_a_fix`.
+Who "we" means is the `institution` setting. Until there is a key, `llm.provider: fake` uses keyword
+rules, and the CLI says so on every run.
+**Consequences:** A real provider is one class in `llm/` and one branch in `factory.build_llm`.
+`eval-claims` on the fake model only shows that the code runs. Percentages are never scaled by 100
+(the report's `0.2003864` is 0.2%).
+
+### D-023 · Gemini Flash-Lite as the LLM · 2026-12-10
+**Context:** Samrat has a Gemini key and asked for the simplest Flash model. D-022's keyword
+stand-in is no longer needed.
+**Decision:** `llm/gemini.py` calls `gemini-3.5-flash-lite` ($0.30 in / $2.50 out per 1M tokens;
+free tier available) through the Interactions API, since Google now calls `generateContent` legacy.
+The output schema is sent with the request and validated again in code, with one retry.
+`store=False`, because the default keeps requests on Google's servers (1 day free, 55 days paid).
+An unfinished answer is an error, never a short list of claims. Tests use a scripted client.
+Supersedes the fake-model part of D-022; the rest of it stands.
+**Consequences:** `llm.model` switches to `gemini-3.8-flash` without code changes. On the free tier
+Google may use the content to improve its products, so only public or self-written text goes to it
+until there is written permission and a paid tier. The proposal's model comparison is still to do.
+
+### D-024 · Claim check: the LLM judges, code can overrule it · 2026-12-10
+**Context:** Second half of Pipeline 2. On unseen claims Gemini read STARS's `0.4237` (percent, printed
+with no sign) as 42% and approved "half of SNHU's electricity comes from solar panels", even though
+the prompt warned about it.
+**Decision:** `ClaimVerifier` sends the top passages and one claim, and gets a verdict with a passage
+id, quote, number pairs and rewrite. Code checks the quote is in the passage, the numbers agree
+(`verification/numbers.py`), and the rewrite has no number from outside the quote. One retry with the
+reason, then `no_source_found`; a bad rewrite alone keeps `needs_a_fix` without one. Known traps are
+handled in code, not only in the prompt: a % sign is added to percentage fields before the LLM sees
+them, kWh is rejected against MWh, and the extractor writes "half" as 50% so it gets compared.
+**Evidence** (`gemini-3.5-flash-lite`, self-written claims): first unseen set, 8/10 wrong claims caught
+and 2/6 false alarms; second unseen set, after fixes, 7/8 and 2/8; all 42 drafts after tuning on both,
+25/25 and 2/19. Verdict matched on 42/44.
+**Consequences:** The last row is a regression baseline, not an accuracy estimate. Both remaining
+false alarms are search misses (the passage isn't in the top 20). A claim without digits that the LLM
+misses isn't reported anywhere. `no_source_found` after a failed check explains itself; otherwise it
+carries nothing.

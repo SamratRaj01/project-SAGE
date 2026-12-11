@@ -1,14 +1,22 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, TypeVar, runtime_checkable
 
 import numpy as np
+from pydantic import BaseModel
 
 from sustaincheck.schemas import Chunk, ReportInfo, SearchResult
 
 if TYPE_CHECKING:
     from docling_core.types.doc import DoclingDocument
+
+T = TypeVar("T", bound=BaseModel)
+
+
+class LLMError(RuntimeError):
+    """An LLM call failed; the message is for the user. Never the same as "no source found"."""
+
 
 # Modules depend on these; only factory.py imports the concrete classes (D-019).
 
@@ -48,3 +56,13 @@ class VectorStore(Protocol):
 @runtime_checkable
 class Reranker(Protocol):
     def score(self, query: str, texts: list[str]) -> np.ndarray: ...
+
+
+@runtime_checkable
+class LLMClient(Protocol):
+    @property
+    def model(self) -> str: ...
+
+    def complete(self, *, system: str, user: str, schema: type[T]) -> T:
+        """One call, no tools. Returns output already validated against the schema."""
+        ...

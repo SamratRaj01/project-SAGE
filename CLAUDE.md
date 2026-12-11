@@ -39,6 +39,8 @@ make format
 sustaincheck ingest [PDF...] [--force]   # parse -> chunk -> embed -> store
 sustaincheck search "query" [-k N] [--source NAME] [--full] [--no-rerank]
 sustaincheck eval [--no-rerank]          # sanity, self-retrieval, relevance gap, known answers
+sustaincheck check FILE|- [--extract-only] [--json]   # claims + verdicts for a draft (Gemini)
+sustaincheck eval-claims [--extract-only]   # config/test_drafts.yaml: found claims and verdicts
 sustaincheck config                      # resolved settings
 sustaincheck serve [--host H] [--port P] # FastAPI on api.host:api.port; /docs for the UI
 make dev       # API + frontend (Vite :5173, proxies /api); Ctrl+C stops both
@@ -64,7 +66,8 @@ check Pylance diagnostics on changed files.
 src/sustaincheck/
   config.py                 pydantic-settings: init > env > .env > settings.yaml > defaults
   schemas.py                ReportInfo, ChunkHeader (rendered above each chunk when embedding),
-                            Chunk, SearchResult, IngestResult
+                            Chunk, SearchResult, IngestResult; CheckResult (what the app returns)
+                            and ExtractedClaims (what the LLM returns), kept separate (D-022)
   interfaces.py             Protocols the pipeline depends on (D-019)
   factory.py                build_chunker / build_embedder / build_store / build_reranker /
                             build_retriever: the only module importing concrete classes
@@ -79,7 +82,16 @@ src/sustaincheck/
   retrieval/retriever.py    embed query -> top-k; with a reranker: vector top `candidates`,
                             reranked, top-k (`reranking.enabled` switches it off)
   pipelines/build_library.py  Pipeline 1 (reports -> library)
+  claims/draft.py           clean a draft, find quotes and numbers in it, numbers no claim covers
+  claims/extractor.py       ClaimExtractor: LLM lists claims, code drops any whose quote isn't there
+  llm/gemini.py             GeminiLLM (Interactions API, store=False); another provider = one
+                            client class + one branch in factory.build_llm (D-023)
+  llm/prompting.py          data_block: wraps untrusted text in a tag it can't close
+  verification/verifier.py  ClaimVerifier: passages -> LLM verdict -> checks in code, one retry (D-024)
+  verification/numbers.py   when a claim's number agrees with the report's
+  pipelines/check_draft.py  Pipeline 2 (draft -> CheckResult)
   evaluation/retrieval_checks.py
+  evaluation/claim_checks.py  expected vs found claims and verdicts
   api/app.py                create_app(retriever=None): builds the retriever once in lifespan;
                             routes under /api (D-015), no static files, no CORS
 frontend/src/               Vite + React + TS (D-015)
@@ -108,10 +120,14 @@ Gotchas:
 - A project path containing `:` breaks `python -m venv`. `make setup` handles it: the venv goes in
   `~/.venvs/sustaincheck` and `.venv` links to it. Either way, use `.venv`.
 
+- `check` and `eval-claims` send text to Google (paid key) and cost money; `make test` never does.
+  Unpublished drafts and internal reports need the Sustainability team's written permission first.
+- After changing a prompt or the checks in `verification/`, run `sustaincheck eval-claims` (~5 min).
+  Baseline (D-024): 44/44 claims, 25/25 wrong claims caught, 2/19 false alarms.
+- STARS percentages are already percentages: `0.2003864` means 0.2%, not 20%. Never scale by 100.
+
 ## Planned next (don't build ahead of the user asking)
 
-New packages, each behind `factory.py`: `claims/` (claim extraction), `llm/` (provider interface;
-strict JSON out), `verification/` (verdicts: Holds up / Needs a fix / No source found),
-`pipelines/check_draft.py` (Pipeline 2), then `/api/check` in `api/` and a Check screen in
-`frontend/src/features/check/`. Per the technical proposal, code (not the LLM) compares numbers and
-verifies that quotes exist in the source.
+`/api/check` in `api/` and a Check screen in `frontend/src/features/check/`, on top of
+`pipelines/check_draft.py`. Design: `docs/superpowers/specs/2026-12-10-claim-check-design.md`. Code
+(not the LLM) compares numbers and verifies that quotes exist in the source.

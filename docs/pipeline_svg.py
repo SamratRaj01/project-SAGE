@@ -48,7 +48,7 @@ def section(x, y, s):
 
 # header + legend
 text(40, 44, "SustainCheck · pipeline overview", 20, "700")
-text(40, 64, "Status as of Dec 4 2026. Planned stages are dashed and marked *.", 12, fill=MUTED)
+text(40, 64, "Status as of Dec 10 2026. Planned stages are dashed and marked *.", 12, fill=MUTED)
 
 lx, ly = 790, 108
 section(lx, ly, "LEGEND")
@@ -110,15 +110,14 @@ path(
 # 2 · check a draft
 by = 400
 section(40, by - 12, "2 · CHECK A DRAFT  ·  per request")
-box(COLS[0], by, BW, BH, ["Draft*", "pasted text"], planned=True)
-box(COLS[1], by, BW, BH, ["Screen input*", "strip chars · injection"], planned=True)
+box(COLS[0], by, BW, BH, ["Draft", "text file"])
+box(COLS[1], by, BW, BH, ["Screen input", "hidden chars · length", "injection*"])
 box(
     COLS[2],
     by,
     BW,
     BH,
-    ["Extract claims*", "one claim each", "strict JSON"],
-    planned=True,
+    ["Extract claims", "Gemini Flash-Lite", "strict JSON"],
     llm=True,
 )
 box(COLS[3], by, BW, BH, ["Find evidence", "vector · MiniLM rerank", "facts*"])
@@ -127,14 +126,13 @@ box(
     by,
     BW,
     BH,
-    ["Judge claim*", "one call per claim", "strict JSON"],
-    planned=True,
+    ["Judge claim", "Gemini · one call", "per claim"],
     llm=True,
 )
-box(COLS[5], by, BW, BH, ["Verify in code*", "numbers · dates", "quotes exist"], planned=True)
-box(COLS[6], by, BW, BH, ["Verdict*", "Holds up · Needs a fix", "No source found"], planned=True)
+box(COLS[5], by, BW, BH, ["Verify in code", "numbers · dates", "quotes exist"])
+box(COLS[6], by, BW, BH, ["Verdict", "Holds up · Needs a fix", "No source found"])
 for a, b in zip(COLS[:-1], COLS[1:], strict=True):
-    path([(a + BW, by + BH / 2), (b - 4, by + BH / 2)], planned=True)
+    path([(a + BW, by + BH / 2), (b - 4, by + BH / 2)])
 
 # evidence <-> library
 ex = COLS[3] + 70

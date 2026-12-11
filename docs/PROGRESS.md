@@ -7,18 +7,19 @@ Newest first. Update at the end of each work session: what was done, what's next
 | Milestone | Due | Status |
 |---|---|---|
 | M1 Planning and setup | Nov 22 | Done: proposals sent, repo set up |
-| M2 Development: library + claim detection + retrieval | Nov 29 | **In progress.** Retrieval done; claim detection not started; no test drafts yet |
-| M3 Working prototype: verdicts + "Check a draft" screen | Dec 6 | **Started.** Frontend app + search page done; verdicts and Check screen not started |
-| M4 Testing: 30+ labelled drafts, catch rate / false alarms | Dec 12 | Not started |
+| M2 Development: library + claim detection + retrieval | Nov 29 | Done late: library, retrieval, claim extraction (D-022, D-023), test drafts |
+| M3 Working prototype: verdicts + "Check a draft" screen | Dec 6 | **Started.** Verdicts and suggested wording work from the command line (D-024); `/api/check` and the Check screen not started |
+| M4 Testing: 30+ labelled drafts, catch rate / false alarms | Dec 12 | **Started.** 42 self-written drafts, catch rate and false alarms measured; no real past drafts yet |
 | M5 Handover | Dec 14 | Not started |
 
 ## Next up
 
-- [ ] Claim extraction (`claims/`) behind an `llm/` provider interface
-- [ ] First 10 test drafts with known errors (need samples from the Sustainability team)
-- [ ] Pipeline 2 skeleton: draft -> claims -> evidence (`pipelines/check_draft.py`)
-- [ ] `POST /api/check` once Pipeline 2 works, then the "Check a draft" screen in
+- [ ] Real past drafts from the Sustainability team to add to `config/test_drafts.yaml`
+- [ ] `POST /api/check`, then the "Check a draft" screen in
   `frontend/src/features/check/` (M3)
+- [ ] Search misses behind the 2 false alarms: "natural gas" and "coal" values sit in a crowded
+  passage that isn't in the top 20
+- [ ] Speed: claims are checked one at a time, ~5 s each
 - [ ] Dockerfiles + compose for the two-container hosting shape (D-015), when hosting is needed
 - [ ] Server sizing: test bge-reranker-v2-m3 against MiniLM on real drafts (D-018: v2-m3 finds
   the two everyday misses but costs ~3.3 s per query on CPU)
@@ -34,7 +35,8 @@ Newest first. Update at the end of each work session: what was done, what's next
 - Sustainability team: approved source list + precedence rule, internal reports, sample past drafts,
   written permission for the LLM API
 - Confirm which STARS report is current: the proposals cite Jan 2025, but `data/` has Feb 2026
-- LLM API credits / key
+- Written permission before unpublished drafts or internal reports go to Gemini (the key is paid, per
+  Samrat, so Google doesn't use the content to improve its products)
 
 ## Log
 
@@ -45,6 +47,17 @@ Newest first. Update at the end of each work session: what was done, what's next
 - Measured on STARS (60 simulated edits each): a small edit changes 1 chunk; a new paragraph changes
   ~2 (max 10) but shifts the position-based ids of ~28 (max: all of them).
 - Recorded the marking rule for a future admin upload site (D-020).
+- Claim extraction (D-022, branch `feature/extraction`): `sustaincheck check` and `eval-claims`,
+  `LLMClient` protocol, `CheckResult` JSON, 10 test drafts.
+- Gemini (D-023): `gemini-3.5-flash-lite` replaced the keyword stand-in. On our 10 drafts
+  (3 runs): 12/12 claims found, 1 wrongly included (a rating and its score split in two), 3 given
+  another type. Small, self-written drafts, so not a real accuracy figure. 133 Python tests pass.
+- Claim check (D-024): `sustaincheck check` gives each claim a verdict, quote, source and corrected
+  wording. First run on unseen claims: 16 claims, 8 of 10 wrong ones caught, 2 of 6 false alarms; after
+  fixes, 16 new ones: 7 of 8 and 2 of 8. All 42 drafts now, after tuning on them: 25/25 caught,
+  2/19 false alarms. Quote the unseen figures as the honest estimate. 176 Python tests pass.
+- Found: the report's renewable energy share `0.2003864` is 0.2% (54.61 of 27,252.345 MWh), not 20%.
+  The eval question "About 20% of SNHU's energy..." is a wrong claim; kept as a retrieval test.
 
 ### 2026-12-04
 - Named-institution queries missed: "what was the electricity usage of snhu" ranked the answer

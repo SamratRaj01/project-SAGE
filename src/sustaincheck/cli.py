@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
 from sustaincheck.config import get_settings, without_reranking
+from sustaincheck.interfaces import LLMError
 from sustaincheck.logging_setup import setup_logging
+from sustaincheck.schemas import ClaimVerdict
 
 app = typer.Typer(
     help="SustainCheck: build the report library and search it.", no_args_is_help=True
@@ -162,6 +165,112 @@ def evaluate(
                 typer.echo(f"Known answers [{kind}] ({ka.total}): {hits}, MRR {ka.mrr:.2f}")
             for qa in by_kind["all"].misses:
                 typer.echo(f"  missed ({qa.kind}): {qa.question} [{qa.answer}]")
+
+
+ExtractOnly = Annotated[
+    bool, typer.Option("--extract-only", help="List the claims without checking them.")
+]
+VERDICT_LABELS = {
+    "holds_up": "HOLDS UP",
+    "needs_a_fix": "NEEDS A FIX",
+    "no_source_found": "NO SOURCE FOUND",
+}
+
+
+@app.command()
+def check(
+    draft: Annotated[Path, typer.Argument(help="Text file with the draft, or - for stdin.")],
+    extract_only: ExtractOnly = False,
+    as_json: Annotated[bool, typer.Option("--json", help="Print the full result.")] = False,
+) -> None:
+    """Check each claim in a draft against the report library."""
+    from sustaincheck.factory import build_extractor, build_llm, build_verifier
+    from sustaincheck.pipelines.check_draft import check_draft
+
+    settings = get_settings()
+    try:
+        raw = sys.stdin.buffer.read() if str(draft) == "-" else draft.read_bytes()
+        text = raw.decode("utf-8")
+        llm = build_llm(settings)
+        verifier = None if extract_only else build_verifier(settings, llm)
+        extractor = build_extractor(settings, llm)
+        result = check_draft(text, extractor, settings.checking.max_words, verifier)
+    except UnicodeDecodeError:
+        typer.echo("Error: the draft must be a plain-text (UTF-8) file.", err=True)
+        raise typer.Exit(1) from None
+    except (OSError, ValueError, LLMError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+
+    if as_json:
+        typer.echo(result.model_dump_json(indent=2))
+        return
+    typer.echo(f"{len(result.claims)} claims")
+    for c in result.claims:
+        typer.echo(f'\n{c.id} [{c.type}] "{c.quote}"')
+        if c.result:
+            _print_verdict(c.result)
+        else:
+            typer.echo(f"   {c.text}")
+    if result.not_checked:
+        typer.echo(f"\nNot checked: {', '.join(n.text for n in result.not_checked)}")
+
+
+def _print_verdict(v: ClaimVerdict) -> None:
+    reason = f" ({v.reason.replace('_', ' ')})" if v.reason else ""
+    typer.echo(f"   {VERDICT_LABELS[v.verdict]}{reason}  {v.explanation}".rstrip())
+    for e in v.evidence:
+        pages = f", p. {', '.join(map(str, e.pages))}" if e.pages else ""
+        typer.echo(f"   source: {e.report_title}, {e.report_date}{pages}")
+        typer.echo(f'   quote: "{" ".join(e.quote.split())}"')
+    if v.rewrite:
+        typer.echo(f"   suggested: {v.rewrite}")
+
+
+@app.command(name="eval-claims")
+def evaluate_claims(extract_only: ExtractOnly = False) -> None:
+    """Compare the claims and verdicts on the test drafts with the expected ones."""
+    from sustaincheck.evaluation import claim_checks as checks
+    from sustaincheck.factory import build_extractor, build_llm, build_verifier
+    from sustaincheck.pipelines.check_draft import check_draft
+
+    settings = get_settings()
+    try:
+        llm = build_llm(settings)
+        extractor = build_extractor(settings, llm)
+        verifier = None if extract_only else build_verifier(settings, llm)
+        results = [
+            (case, check_draft(case.draft, extractor, settings.checking.max_words, verifier).claims)
+            for case in checks.load_test_drafts(settings.paths.test_drafts)
+        ]
+    except (ValueError, LLMError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+
+    expected = found = extra = wrong_type = 0
+    for case, claims in results:
+        s = checks.score_extraction(case, claims)
+        expected, found = expected + len(case.claims), found + s.found
+        extra, wrong_type = extra + len(s.extra), wrong_type + s.wrong_type
+        typer.echo(f"{case.id}: {s.found}/{len(case.claims)} found, {len(s.extra)} extra")
+        for m in s.missed:
+            typer.echo(f'  missed [{m.type}]: "{m.quote}"')
+        for c in claims if verifier else []:
+            typer.echo(f'  "{c.quote}"')
+            _print_verdict(c.result)
+        if verifier and case.claims:
+            typer.echo(f"  expected: {', '.join(e.verdict for e in case.claims)}")
+    typer.echo(
+        f"\n{llm.model}: {found}/{expected} claims found, {expected - found} missed, "
+        f"{extra} wrongly included, {wrong_type} with the wrong type"
+    )
+    if verifier:
+        v = [checks.score_verdicts(case, claims) for case, claims in results]
+        typer.echo(
+            f"Caught {sum(s.caught for s in v)}/{sum(s.wrong for s in v)} wrong claims, "
+            f"{sum(s.false_alarms for s in v)}/{sum(s.correct for s in v)} false alarms, "
+            f"same verdict on {sum(s.same_verdict for s in v)}/{expected}"
+        )
 
 
 if __name__ == "__main__":

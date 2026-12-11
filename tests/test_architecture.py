@@ -6,6 +6,7 @@ import pytest
 from sustaincheck import interfaces
 from sustaincheck.embeddings.embedder import SentenceTransformerEmbedder
 from sustaincheck.ingestion.chunker import DocumentChunker
+from sustaincheck.llm.gemini import GeminiLLM
 from sustaincheck.reranking.cross_encoder import CrossEncoderReranker
 from sustaincheck.store.chroma_store import ChromaVectorStore
 
@@ -13,6 +14,7 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "sustaincheck"
 CONCRETE = {
     "sustaincheck.embeddings.embedder",
     "sustaincheck.ingestion.chunker",
+    "sustaincheck.llm.gemini",
     "sustaincheck.reranking.cross_encoder",
     "sustaincheck.store.chroma_store",
 }
@@ -46,6 +48,7 @@ def test_only_factory_imports_concrete_components():
         (interfaces.VectorStore, ChromaVectorStore),
         (interfaces.Reranker, CrossEncoderReranker),
         (interfaces.Chunker, DocumentChunker),
+        (interfaces.LLMClient, GeminiLLM),
     ],
 )
 def test_concrete_class_has_its_protocol_members(protocol, cls):
@@ -53,8 +56,11 @@ def test_concrete_class_has_its_protocol_members(protocol, cls):
     assert members and members <= set(dir(cls))
 
 
-def test_test_doubles_satisfy_the_protocols(fake_embedder, fake_reranker, store, word_tokenizer):
+def test_test_doubles_satisfy_the_protocols(
+    fake_embedder, fake_reranker, store, word_tokenizer, scripted_llm
+):
     assert isinstance(fake_embedder, interfaces.Embedder)
     assert isinstance(fake_reranker, interfaces.Reranker)
     assert isinstance(store, interfaces.VectorStore)
+    assert isinstance(scripted_llm(), interfaces.LLMClient)
     assert isinstance(DocumentChunker(word_tokenizer), interfaces.Chunker)

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import datetime as dt
 import logging
 from collections.abc import Sequence
 from pathlib import Path
@@ -11,6 +12,14 @@ import numpy as np
 from sustaincheck.schemas import Chunk, SearchResult
 
 logger = logging.getLogger(__name__)
+
+
+def _to_date(value: int | None) -> dt.date | None:
+    return dt.datetime.strptime(str(value), "%Y%m%d").date() if value else None
+
+
+def _to_pages(meta: Any) -> list[int]:
+    return list(range(meta["page_start"], meta["page_end"] + 1)) if "page_start" in meta else []
 
 
 class ChromaVectorStore:
@@ -82,6 +91,9 @@ class ChromaVectorStore:
                 chunk_index=meta["chunk_index"],
                 score=self._to_similarity(dist),
                 header=meta.get("header"),
+                report_title=meta.get("report_title"),
+                report_date=_to_date(meta.get("report_date")),
+                pages=_to_pages(meta),
             )
             for id_, text, meta, dist in zip(
                 res["ids"][0],

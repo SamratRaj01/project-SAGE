@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import datetime as dt
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 # not %B: that follows the process locale, and the header is embedded and compared at ingest
 MONTHS = (
@@ -90,6 +90,9 @@ class SearchResult(BaseModel):
     score: float  # cosine similarity to the query
     header: str | None = None
     rerank_score: float | None = None
+    report_title: str | None = None
+    report_date: dt.date | None = None
+    pages: list[int] = []
 
 
 class SearchRequest(BaseModel):
@@ -115,3 +118,92 @@ class IngestResult(BaseModel):
     source: str
     num_chunks: int
     skipped: bool
+
+
+ClaimType = Literal["number", "date", "rating", "achievement"]
+Verdict = Literal["holds_up", "needs_a_fix", "no_source_found"]
+FixReason = Literal["outdated", "rounded_up", "overstated", "incorrect"]
+
+
+class TextSpan(BaseModel):
+    text: str
+    start: int  # offsets into the cleaned draft
+    end: int
+
+
+class Evidence(BaseModel):
+    chunk_id: str
+    source: str
+    report_title: str
+    report_date: dt.date
+    pages: list[int] = []
+    quote: str
+
+
+class ClaimVerdict(BaseModel):
+    verdict: Verdict
+    reason: FixReason | None = None
+    explanation: str = ""
+    evidence: list[Evidence] = []
+    rewrite: str | None = None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if bool(self.evidence) == (self.verdict == "no_source_found"):
+            raise ValueError(f"{self.verdict}: evidence missing or not allowed")
+        if bool(self.reason) != (self.verdict == "needs_a_fix"):
+            raise ValueError(f"{self.verdict}: reason missing or not allowed")
+        # needs_a_fix may lack a rewrite: code rejects one with a number not in the evidence
+        if self.rewrite is not None and self.verdict != "needs_a_fix":
+            raise ValueError(f"{self.verdict}: rewrite not allowed")
+        return self
+
+
+class Claim(BaseModel):
+    id: str
+    text: str  # stands alone ("we" resolved to the institution); used as the search query
+    quote: str  # the draft's exact words
+    start: int
+    end: int
+    type: ClaimType
+    result: ClaimVerdict | None = None  # None until the claim has been checked
+
+
+class CheckResult(BaseModel):
+    """What the app returns. Removing, renaming or redefining a field raises schema_version."""
+
+    schema_version: Literal["1.0"] = "1.0"
+    draft_hash: str
+    model: str
+    checked_at: dt.datetime
+    claims: list[Claim] = []
+    not_checked: list[TextSpan] = []
+
+
+class ExtractedClaim(BaseModel):
+    """What the LLM returns for one claim. Free to change with the prompt."""
+
+    text: str = Field(description="The claim as a sentence that makes sense on its own")
+    quote: str = Field(description="The exact words from the draft")
+    type: ClaimType
+
+
+class ExtractedClaims(BaseModel):
+    claims: list[ExtractedClaim]
+
+
+class NumberPair(BaseModel):
+    claim: str
+    report: str
+
+
+class VerdictDraft(BaseModel):
+    """What the LLM returns for one claim's check. Fields are in the order it should reason."""
+
+    passage: str | None
+    quote: str | None
+    numbers: list[NumberPair]
+    explanation: str
+    verdict: Verdict
+    reason: FixReason | None
+    rewrite: str | None

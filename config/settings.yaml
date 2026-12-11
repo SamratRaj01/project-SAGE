@@ -7,6 +7,7 @@ paths:
   vector_db_dir: data/vector_db
   eval_questions: config/eval_questions.yaml   # known-answer questions for `eval`
   reports: config/reports.yaml                 # institution, title, date per report (chunk headers)
+  test_drafts: config/test_drafts.yaml         # drafts with expected claims for `eval-claims`
 
 ingestion:
   force_rebuild: false
@@ -35,6 +36,21 @@ reranking:                # cross-encoder over the vector top `candidates`, see 
   candidates: 20
   device: null            # null = auto (cuda > mps > cpu)
   batch_size: 16
+
+institution:              # who "we" and "our" mean in a draft
+  name: Southern New Hampshire University
+  short_name: SNHU
+
+llm:                      # the API key goes in .env: SUSTAINCHECK_LLM__API_KEY
+  provider: gemini
+  model: gemini-3.5-flash-lite   # cheapest current Flash; gemini-3.8-flash is stronger
+
+checking:                 # a draft over a limit is refused, never cut
+  max_words: 5000
+  max_claims: 50
+
+verification:
+  number_tolerance: 0.01  # how far a claim's number may be from the report's, besides rounding
 
 api:
   host: 127.0.0.1         # 0.0.0.0 to reach it from other machines
