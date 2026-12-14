@@ -119,8 +119,9 @@ Gotchas:
   another heading is silently dropped; in STARS that loses the cover line (date, rating, score).
 - Docling conversion takes minutes. The cached JSON in `data/processed/` is reused, even
   without the PDF, unless the PDF's hash no longer matches the one Docling saved in it (D-021).
-- A project path containing `:` breaks `python -m venv`. `make setup` handles it: the venv goes in
-  `~/.venvs/sustaincheck` and `.venv` links to it. Either way, use `.venv`.
+- The venv is always `.venv` in the repo (D-026); the Makefile picks `Scripts/python.exe` on
+  Windows. `make dev` is `scripts/dev.py`, no bash needed. On macOS/Linux a repo path containing
+  `:` breaks `python -m venv`: move the repo or pass `VENV=<path>`.
 
 - `check`, `/api/check` and `eval-claims` send text to Google (paid key) and cost money; `make test` never does.
   Unpublished drafts and internal reports need the Sustainability team's written permission first.

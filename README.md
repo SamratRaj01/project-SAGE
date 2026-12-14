@@ -19,15 +19,15 @@ call the LLM. Regenerate with `python docs/pipeline_svg.py`.*
 Requires Python 3.11+ and, for the frontend, Node.js 20+.
 
 ```bash
-make setup                 # creates .venv, installs the package + dev tools, copies .env.example -> .env
-source .venv/bin/activate
+make setup                 # creates .venv in the repo, installs the package + dev tools, copies .env.example -> .env
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
 ```
 
-If the repo path contains `:`, `python -m venv` refuses it. `make setup` then creates the venv at
-`~/.venvs/sustaincheck` and links `.venv` to it, so the commands above stay the same. To put the
-venv somewhere else, pass `VENV=<path>` to `make`.
+The venv is always `.venv` in the repo, so checkouts never share one. On Windows, `make` needs GNU
+make (`winget install GnuWin32.Make`). On macOS/Linux, `python -m venv` refuses a repo path
+containing `:`; move the repo or pass `VENV=<path>` to `make`.
 
-Without `make` (path without `:`):
+Without `make`:
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -70,7 +70,8 @@ make dev        # API on :8000 + frontend on http://localhost:5173 ; Ctrl+C stop
 make web-test   # frontend unit tests (Vitest, no backend needed)
 ```
 
-`make dev` runs `scripts/dev.sh`: it installs npm packages on first run, starts the API, waits for
+`make dev` runs `scripts/dev.py` (works on Windows too, or run `.venv\Scripts\python scripts\dev.py`
+directly): it installs npm packages on first run, starts the API, waits for
 the model to load, then starts Vite, which proxies `/api` to the API. Set `API_PORT` to use
 another port. `npm --prefix frontend run build` writes static files to `frontend/dist`; in
 production a web server serves them and proxies `/api` to FastAPI (D-015).
@@ -102,7 +103,7 @@ data/
   vector_db/                  ChromaDB files         (git-ignored)
 docs/                         proposals, plan, progress log, decision log, pipeline diagram
 frontend/                     React + TypeScript web UI (Vite)
-scripts/dev.sh                starts API + frontend (`make dev`)
+scripts/dev.py                starts API + frontend (`make dev`)
 notebooks/                    exploration; the original MVP notebook
 src/sustaincheck/
   config.py                   settings (YAML + .env + env vars)

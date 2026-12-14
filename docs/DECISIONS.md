@@ -333,3 +333,16 @@ mounted, so switching doesn't lose a draft or a running check; no router.
 **Consequences:** Leaving the page doesn't stop a check that has started, so it is still paid for. A long
 draft can outlast a proxy timeout when hosted; streaming or parallel checks would fix that. The
 screen tells users the draft goes to Google Gemini.
+
+### D-026 · Repo-local venv, `make dev` without bash · 2026-12-14
+**Context:** `make dev` failed on a collaborator's Windows machine. Windows paths always contain `:`
+(`C:\...`), so D-011 sent every Windows checkout to the same `~/.venvs/sustaincheck`, and checkouts
+collided. `scripts/dev.sh` needed bash and curl, and the Makefile assumed `.venv/bin/python`.
+**Decision:** The venv is always `.venv` in the repo (`VENV=` still overrides). The Makefile uses
+`.venv/Scripts/python.exe` and `python` on Windows, `.venv/bin/python` and `python3` elsewhere, and
+copies `.env` with Python instead of `cp`. `scripts/dev.py` (standard library only) replaces
+`dev.sh`: it waits for `/api/health`, starts Vite and stops both on Ctrl+C (`taskkill /T` on
+Windows). `.gitattributes` normalises line endings to LF in the repo. Supersedes D-011.
+**Consequences:** On macOS/Linux, a repo path containing `:` makes `python -m venv` fail again; move
+the repo or pass `VENV=<path>`. Windows still needs GNU make (e.g. `winget install GnuWin32.Make`),
+or run `.venv\Scripts\python scripts\dev.py` directly.

@@ -40,6 +40,12 @@ Newest first. Update at the end of each work session: what was done, what's next
 
 ## Log
 
+### 2026-12-14
+- `make dev` failed on Windows, and Windows checkouts all shared `~/.venvs/sustaincheck` (every
+  Windows path has `:`). The venv is now always `.venv` in the repo; the Makefile handles
+  `Scripts/python.exe`; `scripts/dev.py` replaces `dev.sh`; `.gitattributes` keeps LF (D-026).
+  Checked `make dev` + Ctrl+C on macOS; not yet run on Windows.
+
 ### 2026-12-10
 - Fixed: replacing a report PDF under the same file name was ignored (the old cached JSON was
   reused and ingest said "already embedded"). Ingest now re-parses when the PDF's hash differs from
