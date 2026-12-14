@@ -134,3 +134,12 @@ def test_vector_search_skips_the_reranker(store, fake_embedder, fake_reranker, m
     hits = r.vector_search("short", k=2)
     assert hits[0].id == "r_chunk_0" and all(h.rerank_score is None for h in hits)
     assert fake_reranker.seen == []
+
+
+def test_search_results_carry_the_report_details(store, make_chunks, fake_embedder):
+    (chunk,) = make_chunks("r", ["alpha"])
+    chunk.header.pages = [3, 4, 5]
+    store.replace_source([chunk], fake_embedder.embed_documents([chunk.search_text()]))
+    (hit,) = store.query(fake_embedder.embed_query("alpha"))
+    assert hit.report_title == "STARS Report" and hit.report_date.isoformat() == "2026-02-26"
+    assert hit.pages == [3, 4, 5]

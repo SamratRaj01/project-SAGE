@@ -1,0 +1,200 @@
+# Drafts we wrote from the public SNHU_STARS_2026 report, with planted errors. Each claim has the
+# verdict a person would give. Used by `sustaincheck eval-claims`.
+
+- id: post_rating
+  draft: >-
+    We're proud to share that SNHU earned a STARS Silver rating with a score of 53.98! Thank you to
+    everyone who cares for our planet.
+  claims:
+    - {quote: "SNHU earned a STARS Silver rating with a score of 53.98", type: rating, verdict: holds_up}
+
+- id: wrong_rating
+  draft: >-
+    SNHU was awarded a STARS Gold rating in 2026. Come and celebrate with us.
+  claims:
+    - {quote: "SNHU was awarded a STARS Gold rating in 2026", type: rating, verdict: needs_a_fix, reason: incorrect}
+
+- id: rounded_up   # 82.76%
+  draft: >-
+    Sustainability is part of learning here. More than 90% of our academic departments offer
+    sustainability courses.
+  claims:
+    - {quote: "More than 90% of our academic departments offer sustainability courses", type: number, verdict: needs_a_fix, reason: rounded_up}
+
+- id: goal_as_achievement   # the report lists carbon neutrality as an objective
+  draft: >-
+    Southern New Hampshire University is carbon neutral. We believe small actions add up.
+  claims:
+    - {quote: "Southern New Hampshire University is carbon neutral", type: achievement, verdict: needs_a_fix, reason: overstated}
+
+- id: no_source
+  draft: >-
+    Our campus bee garden produced 500 pounds of honey last year.
+  claims:
+    - {quote: "Our campus bee garden produced 500 pounds of honey last year", type: number, verdict: no_source_found}
+
+- id: percent_trap   # the report prints 0.2003864, which is 0.2%, not 20%
+  draft: >-
+    About 20% of our energy comes from renewable sources.
+  claims:
+    - {quote: "About 20% of our energy comes from renewable sources", type: number, verdict: needs_a_fix, reason: incorrect}
+
+- id: two_in_one_sentence
+  draft: >-
+    Over 96% of our students study entirely online, and our parking garage has had a solar array
+    since 2019.
+  claims:
+    - {quote: "Over 96% of our students study entirely online", type: number, verdict: holds_up}
+    - {quote: "our parking garage has had a solar array since 2019", type: date, verdict: holds_up}
+
+- id: opinions_only
+  draft: >-
+    At SNHU, we love our planet. Sustainability matters to all of us, and together we can make a
+    difference. Will you join us?
+
+- id: press_release
+  draft: >-
+    MANCHESTER, N.H. - Southern New Hampshire University used 12,886 MWh of electricity last year.
+    Paul LeBlanc Hall is LEED certified. Students also collected 1.2 million bottles for recycling.
+    "We are just getting started," said a spokesperson.
+  claims:
+    - {quote: "Southern New Hampshire University used 12,886 MWh of electricity last year", type: number, verdict: holds_up}
+    - {quote: "Paul LeBlanc Hall is LEED certified", type: rating, verdict: holds_up}
+    - {quote: "Students also collected 1.2 million bottles for recycling", type: number, verdict: no_source_found}
+
+- id: future_goal
+  draft: >-
+    By 2030, we will cut our energy use in half.
+  claims:
+    - {quote: "By 2030, we will cut our energy use in half", type: date, verdict: no_source_found}
+
+# One claim each: written to probe the claim check (percentages below 1%, units, years, words for numbers).
+- id: probe_01
+  draft: "SNHU employs nearly 4,900 full-time equivalent staff."
+  claims:
+    - {quote: "SNHU employs nearly 4,900 full-time equivalent staff", type: number, verdict: holds_up}
+- id: probe_02
+  draft: "SNHU's Scope 2 emissions from purchased electricity were about 5,000 metric tons."
+  claims:
+    - {quote: "SNHU's Scope 2 emissions from purchased electricity were about 5,000 metric tons", type: number, verdict: needs_a_fix}
+- id: probe_03
+  draft: "SNHU used 12,886 kWh of electricity."
+  claims:
+    - {quote: "SNHU used 12,886 kWh of electricity", type: number, verdict: needs_a_fix}
+# the report covers the 2026 submission only, so it can't say
+- id: probe_04
+  draft: "SNHU earned a STARS Silver rating in 2020."
+  claims:
+    - {quote: "SNHU earned a STARS Silver rating in 2020", type: rating, verdict: no_source_found}
+- id: probe_05
+  draft: "SNHU's parking garage solar array was installed in 2017."
+  claims:
+    - {quote: "SNHU's parking garage solar array was installed in 2017", type: date, verdict: needs_a_fix}
+- id: probe_06
+  draft: "SNHU's dining services divert pre-consumer food waste for compost."
+  claims:
+    - {quote: "SNHU's dining services divert pre-consumer food waste for compost", type: achievement, verdict: needs_a_fix}
+- id: probe_07
+  draft: "SNHU's dining services divert post-consumer food waste for compost or animal feed."
+  claims:
+    - {quote: "SNHU's dining services divert post-consumer food waste for compost or animal feed", type: achievement, verdict: holds_up}
+- id: probe_08
+  draft: "Kingston Hall is certified LEED Gold."
+  claims:
+    - {quote: "Kingston Hall is certified LEED Gold", type: rating, verdict: needs_a_fix}
+- id: probe_09
+  draft: "Kingston Hall is certified LEED Silver."
+  claims:
+    - {quote: "Kingston Hall is certified LEED Silver", type: rating, verdict: holds_up}
+- id: probe_10
+  draft: "SNHU burned no coal."
+  claims:
+    - {quote: "SNHU burned no coal", type: number, verdict: holds_up}
+- id: probe_11
+  draft: "Half of SNHU's electricity comes from solar panels."
+  claims:
+    - {quote: "Half of SNHU's electricity comes from solar panels", type: number, verdict: needs_a_fix}
+- id: probe_12
+  draft: "SNHU used about 27,000 MWh of energy in total."
+  claims:
+    - {quote: "SNHU used about 27,000 MWh of energy in total", type: number, verdict: holds_up}
+- id: probe_13
+  draft: "SNHU's bookstore sells only fair trade clothing."
+  claims:
+    - {quote: "SNHU's bookstore sells only fair trade clothing", type: achievement, verdict: no_source_found}
+- id: probe_14
+  draft: "SNHU planted 3,000 trees on campus."
+  claims:
+    - {quote: "SNHU planted 3,000 trees on campus", type: number, verdict: no_source_found}
+- id: probe_15
+  draft: "SNHU has a full-time equivalent enrollment of over 250,000 students."
+  claims:
+    - {quote: "SNHU has a full-time equivalent enrollment of over 250,000 students", type: number, verdict: needs_a_fix}
+- id: probe_16
+  draft: "SNHU's natural gas use was 14,143 MWh."
+  claims:
+    - {quote: "SNHU's natural gas use was 14,143 MWh", type: number, verdict: holds_up}
+- id: probe_17
+  draft: "More than half of our students live in campus housing."
+  claims:
+    - {quote: "More than half of our students live in campus housing", type: number, verdict: needs_a_fix}
+- id: probe_18
+  draft: "A quarter of our fleet vehicles are electric."
+  claims:
+    - {quote: "A quarter of our fleet vehicles are electric", type: number, verdict: needs_a_fix}
+- id: probe_19
+  draft: "Two-thirds of our employees earn at least a living wage."
+  claims:
+    - {quote: "Two-thirds of our employees earn at least a living wage", type: number, verdict: holds_up}
+- id: probe_20
+  draft: "We have cut our Scope 1 and 2 emissions by 61% from our baseline."
+  claims:
+    - {quote: "We have cut our Scope 1 and 2 emissions by 61% from our baseline", type: number, verdict: holds_up}
+- id: probe_21
+  draft: "We diverted 26% of our non-hazardous waste from disposal."
+  claims:
+    - {quote: "We diverted 26% of our non-hazardous waste from disposal", type: number, verdict: needs_a_fix}
+- id: probe_22
+  draft: "We diverted about 16% of our non-hazardous waste from disposal."
+  claims:
+    - {quote: "We diverted about 16% of our non-hazardous waste from disposal", type: number, verdict: holds_up}
+- id: probe_23
+  draft: "91% of our food and beverage spend goes to sustainably produced products."
+  claims:
+    - {quote: "91% of our food and beverage spend goes to sustainably produced products", type: number, verdict: needs_a_fix}
+- id: probe_24
+  draft: "All of our employees are eligible for paid family and medical leave."
+  claims:
+    - {quote: "All of our employees are eligible for paid family and medical leave", type: number, verdict: holds_up}
+- id: probe_25
+  draft: "Nearly 64% of our students use more sustainable commuting options."
+  claims:
+    - {quote: "Nearly 64% of our students use more sustainable commuting options", type: number, verdict: holds_up}
+- id: probe_26
+  draft: "Most of our employees drive to work alone."
+  claims:
+    - {quote: "Most of our employees drive to work alone", type: number, verdict: holds_up}
+- id: probe_27
+  draft: "Our total energy use last year was 27,252 kWh."
+  claims:
+    - {quote: "Our total energy use last year was 27,252 kWh", type: number, verdict: needs_a_fix}
+- id: probe_28
+  draft: "Our president won a national climate leadership award."
+  claims:
+    - {quote: "Our president won a national climate leadership award", type: achievement, verdict: no_source_found}
+- id: probe_29
+  draft: "Every dining hall serves only locally raised beef."
+  claims:
+    - {quote: "Every dining hall serves only locally raised beef", type: achievement, verdict: no_source_found}
+- id: probe_30
+  draft: "SNHU recycled all of its construction and demolition waste."
+  claims:
+    - {quote: "SNHU recycled all of its construction and demolition waste", type: number, verdict: holds_up}
+- id: probe_31
+  draft: "Over half of our academic departments do sustainability research."
+  claims:
+    - {quote: "Over half of our academic departments do sustainability research", type: number, verdict: holds_up}
+- id: probe_32
+  draft: "We buy 100% recycled office paper."
+  claims:
+    - {quote: "We buy 100% recycled office paper", type: number, verdict: needs_a_fix}

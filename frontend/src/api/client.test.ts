@@ -46,6 +46,13 @@ describe('api client', () => {
     expect(err.message).toBe("Can't reach the SustainCheck API")
   })
 
+  it('shows the reason when the API itself answers with a 5xx', async () => {
+    mockFetch(503, '{"detail":"No Gemini API key."}')
+    const err = await caught(apiPost('/check', { text: 'x' }))
+    expect(err.status).toBe(503)
+    expect(err.message).toBe('No Gemini API key.')
+  })
+
   it('maps a network failure to status 0', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
     const err = await caught(apiGet('/health'))

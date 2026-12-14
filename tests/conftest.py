@@ -131,3 +131,22 @@ class FakeReranker:
 @pytest.fixture
 def fake_reranker() -> FakeReranker:
     return FakeReranker()
+
+
+class ScriptedLLM:
+    """Returns the claims it is given and records the prompts."""
+
+    model = "scripted"
+
+    def __init__(self, *claims):
+        self.claims = [{"text": t, "quote": q, "type": "number"} for t, q in claims]
+        self.system = self.user = ""
+
+    def complete(self, *, system, user, schema):
+        self.system, self.user = system, user
+        return schema.model_validate({"claims": self.claims})
+
+
+@pytest.fixture
+def scripted_llm() -> type[ScriptedLLM]:
+    return ScriptedLLM

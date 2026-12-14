@@ -4,10 +4,10 @@ Checks sustainability claims in SNHU drafts against approved SNHU reports.
 Plan: `docs/PROJECT_PLAN.md` · Status: `docs/PROGRESS.md` · Why things are the way they are: `docs/DECISIONS.md`.
 Conventions for contributors and Claude Code: `CLAUDE.md`.
 
-**Current status: MVP, retrieval only.** Reports are parsed, chunked, embedded and searchable.
-A React frontend (`frontend/`) searches the library. Claim extraction, verdicts and the
-"Check a draft" screen come next. Nothing is optimised yet: no facts
-table, no hybrid search and no reranker.
+**Current status: working prototype.** Reports are parsed, chunked, embedded and searchable. Paste a
+draft into the React frontend (`frontend/`) and each claim gets a verdict, its source and, if it
+needs a fix, suggested wording. Checking needs a Gemini key in `.env`; searching doesn't. Nothing is
+optimised yet: no facts table and no hybrid search.
 
 ![SustainCheck pipeline overview](docs/pipeline.svg)
 
@@ -19,15 +19,15 @@ call the LLM. Regenerate with `python docs/pipeline_svg.py`.*
 Requires Python 3.11+ and, for the frontend, Node.js 20+.
 
 ```bash
-make setup                 # creates .venv, installs the package + dev tools, copies .env.example -> .env
-source .venv/bin/activate
+make setup                 # creates .venv in the repo, installs the package + dev tools, copies .env.example -> .env
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
 ```
 
-If the repo path contains `:`, `python -m venv` refuses it. `make setup` then creates the venv at
-`~/.venvs/sustaincheck` and links `.venv` to it, so the commands above stay the same. To put the
-venv somewhere else, pass `VENV=<path>` to `make`.
+The venv is always `.venv` in the repo, so checkouts never share one. On Windows, `make` needs GNU
+make (`winget install GnuWin32.Make`). On macOS/Linux, `python -m venv` refuses a repo path
+containing `:`; move the repo or pass `VENV=<path>` to `make`.
 
-Without `make` (path without `:`):
+Without `make`:
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -47,6 +47,8 @@ sustaincheck ingest                          # build the library from every repo
 sustaincheck ingest data/raw/X.pdf --force   # re-parse and re-embed one report
 sustaincheck search "What STARS rating did SNHU receive?" -k 5
 sustaincheck eval                            # retrieval checks, incl. known-answer questions
+sustaincheck check draft.txt                 # check a draft's claims (needs a Gemini key in .env)
+sustaincheck eval-claims                     # score the check on config/test_drafts.yaml
 sustaincheck config                          # print the resolved settings
 sustaincheck serve                           # web API on http://127.0.0.1:8000 (or `make serve`)
 ```
@@ -68,7 +70,8 @@ make dev        # API on :8000 + frontend on http://localhost:5173 ; Ctrl+C stop
 make web-test   # frontend unit tests (Vitest, no backend needed)
 ```
 
-`make dev` runs `scripts/dev.sh`: it installs npm packages on first run, starts the API, waits for
+`make dev` runs `scripts/dev.py` (works on Windows too, or run `.venv\Scripts\python scripts\dev.py`
+directly): it installs npm packages on first run, starts the API, waits for
 the model to load, then starts Vite, which proxies `/api` to the API. Set `API_PORT` to use
 another port. `npm --prefix frontend run build` writes static files to `frontend/dist`; in
 production a web server serves them and proxies `/api` to FastAPI (D-015).
@@ -100,7 +103,7 @@ data/
   vector_db/                  ChromaDB files         (git-ignored)
 docs/                         proposals, plan, progress log, decision log, pipeline diagram
 frontend/                     React + TypeScript web UI (Vite)
-scripts/dev.sh                starts API + frontend (`make dev`)
+scripts/dev.py                starts API + frontend (`make dev`)
 notebooks/                    exploration; the original MVP notebook
 src/sustaincheck/
   config.py                   settings (YAML + .env + env vars)
@@ -112,9 +115,11 @@ src/sustaincheck/
   embeddings/embedder.py      text -> vectors (handles Qwen3 query prompt)
   store/chroma_store.py       persist + search vectors
   retrieval/retriever.py      query -> top-k chunks
+  claims/, llm/, verification/  draft -> claims, the LLM client, claim + passages -> verdict
   pipelines/build_library.py  Pipeline 1: reports -> library
+  pipelines/check_draft.py    Pipeline 2: draft -> verdicts
   evaluation/retrieval_checks.py  sanity, self-retrieval, relevance-gap and known-answer checks
-  api/app.py                  FastAPI app: /api/health, /api/search (later /api/check)
+  api/app.py                  FastAPI app: /api/health, /api/search, /api/check
 tests/                        fast unit tests (fake embedder, no model download)
 ```
 
@@ -124,9 +129,7 @@ tests/                        fast unit tests (fake embedder, no model download)
   so people can work on different folders without conflicts.
 - **Swap implementations in `factory.py`.** For example, sqlite-vec replaces Chroma by adding
   `store/sqlite_store.py` with the same methods and changing `build_store`.
-- **New stages get their own package.** Planned: `claims/` (claim extraction), `verification/`
-  (verdicts), `llm/` (provider interface) and `pipelines/check_draft.py`. `api/` exists with `/api/search`;
-  `/api/check` gets added when Pipeline 2 works, with a Check screen in `frontend/`.
+- **New stages get their own package**, and a new screen gets its own folder in `frontend/src/features/`.
 - **Before pushing:** `make lint test`, plus `make web-test` and `npm --prefix frontend run lint`
   if you touched `frontend/`.
 - **Data stays out of git.** Internal reports may be confidential. Share them through the team
