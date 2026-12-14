@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import logging
 from pathlib import Path
 
@@ -21,10 +22,22 @@ def cache_path_for(pdf_path: Path, processed_dir: Path) -> Path:
     return processed_dir / f"{pdf_path.stem}.json"
 
 
+def _is_current(doc: DoclingDocument, pdf_path: Path) -> bool:
+    if doc.origin is None or not pdf_path.exists():
+        return True
+    with pdf_path.open("rb") as f:
+        digest = hashlib.file_digest(f, "sha256").hexdigest()
+    # Docling keeps only the low 64 bits of the PDF's SHA-256
+    return doc.origin.binary_hash == int(digest, 16) & 0xFFFFFFFFFFFFFFFF
+
+
 def load_document(pdf_path: Path, cache_path: Path, force: bool = False) -> DoclingDocument:
     if cache_path.exists() and not force:
-        logger.info("Loading cached Docling JSON %s", cache_path.name)
-        return DoclingDocument.load_from_json(cache_path)
+        cached = DoclingDocument.load_from_json(cache_path)
+        if _is_current(cached, pdf_path):
+            logger.info("Using cached Docling JSON %s", cache_path.name)
+            return cached
+        logger.info("%s changed since it was cached, parsing again", pdf_path.name)
 
     validate_pdf(pdf_path)
     from docling.document_converter import DocumentConverter

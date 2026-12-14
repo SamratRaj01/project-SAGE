@@ -24,6 +24,10 @@ Newest first. Update at the end of each work session: what was done, what's next
   the two everyday misses but costs ~3.3 s per query on CPU)
 - [ ] Stage 2 of the chunk header: STARS section path (impact area > credit > indicator),
   measured on its own (design spec, `docs/superpowers/specs/2026-12-04-chunk-stamp-design.md`)
+- [ ] After claim checking works: match chunks by content so an update re-embeds only what changed,
+  and keep replaced chunks as old versions, hidden from search (needs a design first)
+- [ ] Later: admin upload site. Every document must be marked (institution, title, date) and
+  confirmed by a person before ingest; needs an access decision first (D-020)
 
 ## Blockers / waiting on
 
@@ -33,6 +37,14 @@ Newest first. Update at the end of each work session: what was done, what's next
 - LLM API credits / key
 
 ## Log
+
+### 2026-12-10
+- Fixed: replacing a report PDF under the same file name was ignored (the old cached JSON was
+  reused and ingest said "already embedded"). Ingest now re-parses when the PDF's hash differs from
+  the one in the cache (D-021). 4 new tests in `tests/test_parser.py`; 81 Python tests pass.
+- Measured on STARS (60 simulated edits each): a small edit changes 1 chunk; a new paragraph changes
+  ~2 (max 10) but shifts the position-based ids of ~28 (max: all of them).
+- Recorded the marking rule for a future admin upload site (D-020).
 
 ### 2026-12-04
 - Named-institution queries missed: "what was the electricity usage of snhu" ranked the answer

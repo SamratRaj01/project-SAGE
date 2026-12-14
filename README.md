@@ -40,7 +40,7 @@ The first `ingest` or `search` downloads the embedding model (~1.2 GB) from Hugg
 ## Usage
 
 Put report PDFs in `data/raw/`. A cached Docling JSON with the same name in `data/processed/`
-is reused, so parsing doesn't run again.
+is reused, so parsing only runs again when the PDF changes.
 
 ```bash
 sustaincheck ingest                          # build the library from every report in data/raw

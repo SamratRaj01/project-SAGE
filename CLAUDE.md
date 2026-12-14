@@ -103,8 +103,8 @@ Gotchas:
   answer check read the body). Build embedded text with `Chunk.search_text()`.
 - Keep `always_emit_headings=True` in the chunker. Without it, a heading followed directly by
   another heading is silently dropped; in STARS that loses the cover line (date, rating, score).
-- Docling conversion takes minutes. The cached JSON in `data/processed/` is reused when present,
-  even without the PDF.
+- Docling conversion takes minutes. The cached JSON in `data/processed/` is reused, even
+  without the PDF, unless the PDF's hash no longer matches the one Docling saved in it (D-021).
 - A project path containing `:` breaks `python -m venv`. `make setup` handles it: the venv goes in
   `~/.venvs/sustaincheck` and `.venv` links to it. Either way, use `.venv`.
 
