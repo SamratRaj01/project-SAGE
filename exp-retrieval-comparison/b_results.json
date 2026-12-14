@@ -1,0 +1,1352 @@
+{
+  "Q01": {
+    "latency_s": 2.493848399957642,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_0",
+        "score": 0.6865175366401672,
+        "rerank_score": 0.982805073261261
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_367",
+        "score": 0.6258890628814697,
+        "rerank_score": 0.6625521183013916
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_3",
+        "score": 0.5846806764602661,
+        "rerank_score": 0.6324361562728882
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_55",
+        "score": 0.5920292735099792,
+        "rerank_score": 0.2561274468898773
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_368",
+        "score": 0.5142769813537598,
+        "rerank_score": 0.17040878534317017
+      }
+    ]
+  },
+  "Q02": {
+    "latency_s": 1.9765243000583723,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_11",
+        "score": 0.7601274847984314,
+        "rerank_score": 0.9998759031295776
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_362",
+        "score": 0.7373136281967163,
+        "rerank_score": 0.9970917701721191
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_370",
+        "score": 0.5183218717575073,
+        "rerank_score": 0.3804929256439209
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_311",
+        "score": 0.5940786004066467,
+        "rerank_score": 0.28699779510498047
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_55",
+        "score": 0.5664696097373962,
+        "rerank_score": 0.12496916204690933
+      }
+    ]
+  },
+  "Q03": {
+    "latency_s": 1.8376471000956371,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_254",
+        "score": 0.6576554775238037,
+        "rerank_score": 0.9998828172683716
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_260",
+        "score": 0.4488123059272766,
+        "rerank_score": 0.06547438353300095
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_259",
+        "score": 0.45815885066986084,
+        "rerank_score": 0.032910317182540894
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_251",
+        "score": 0.45012009143829346,
+        "rerank_score": 0.023426346480846405
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_252",
+        "score": 0.48600149154663086,
+        "rerank_score": 0.013223917223513126
+      }
+    ]
+  },
+  "Q04": {
+    "latency_s": 1.7708149999380112,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_171",
+        "score": 0.6993834376335144,
+        "rerank_score": 0.9922244548797607
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_364",
+        "score": 0.785797119140625,
+        "rerank_score": 0.9825221300125122
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_175",
+        "score": 0.630305290222168,
+        "rerank_score": 0.9292234182357788
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_13",
+        "score": 0.4666898250579834,
+        "rerank_score": 0.2776930630207062
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_168",
+        "score": 0.5079612135887146,
+        "rerank_score": 0.022969577461481094
+      }
+    ]
+  },
+  "Q05": {
+    "latency_s": 2.031419900013134,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_144",
+        "score": 0.7426261305809021,
+        "rerank_score": 0.974117636680603
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_74",
+        "score": 0.3912842869758606,
+        "rerank_score": 0.7575030326843262
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_140",
+        "score": 0.482951819896698,
+        "rerank_score": 0.003227947512641549
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_356",
+        "score": 0.3666304349899292,
+        "rerank_score": 0.001068237004801631
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_355",
+        "score": 0.44811612367630005,
+        "rerank_score": 0.0006794717628508806
+      }
+    ]
+  },
+  "Q06": {
+    "latency_s": 1.8953509000129998,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_177",
+        "score": 0.5283119678497314,
+        "rerank_score": 0.9709423780441284
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_175",
+        "score": 0.6016344428062439,
+        "rerank_score": 0.5479374527931213
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_171",
+        "score": 0.4887939691543579,
+        "rerank_score": 0.23523162305355072
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_101",
+        "score": 0.5266675353050232,
+        "rerank_score": 0.013302748091518879
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_55",
+        "score": 0.5671263337135315,
+        "rerank_score": 0.009113959968090057
+      }
+    ]
+  },
+  "Q07": {
+    "latency_s": 3.4965028999140486,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_241",
+        "score": 0.5916475653648376,
+        "rerank_score": 0.9912078380584717
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_240",
+        "score": 0.5039550065994263,
+        "rerank_score": 0.147714301943779
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_175",
+        "score": 0.5172609686851501,
+        "rerank_score": 0.007874642498791218
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_55",
+        "score": 0.5140668153762817,
+        "rerank_score": 0.001444147084839642
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_101",
+        "score": 0.47743916511535645,
+        "rerank_score": 0.0013673310168087482
+      }
+    ]
+  },
+  "Q08": {
+    "latency_s": 2.936137399985455,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_128",
+        "score": 0.6451209783554077,
+        "rerank_score": 0.9600724577903748
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_15",
+        "score": 0.6566542983055115,
+        "rerank_score": 0.9199346303939819
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_55",
+        "score": 0.636631429195404,
+        "rerank_score": 0.8596588969230652
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_54",
+        "score": 0.60825514793396,
+        "rerank_score": 0.8544915914535522
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_36",
+        "score": 0.6287704110145569,
+        "rerank_score": 0.8294205069541931
+      }
+    ]
+  },
+  "Q09": {
+    "latency_s": 1.8935552999610081,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_244",
+        "score": 0.6337603330612183,
+        "rerank_score": 0.9614917635917664
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_242",
+        "score": 0.6519932746887207,
+        "rerank_score": 0.8808019757270813
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_245",
+        "score": 0.5779534578323364,
+        "rerank_score": 0.7696583271026611
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_101",
+        "score": 0.7343248724937439,
+        "rerank_score": 0.6620250344276428
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_102",
+        "score": 0.6738305687904358,
+        "rerank_score": 0.6198644638061523
+      }
+    ]
+  },
+  "Q10": {
+    "latency_s": 1.9964551000157371,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_254",
+        "score": 0.7110327482223511,
+        "rerank_score": 0.9711430072784424
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_120",
+        "score": 0.5832969546318054,
+        "rerank_score": 0.9194054007530212
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_253",
+        "score": 0.6316607594490051,
+        "rerank_score": 0.7829897999763489
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_258",
+        "score": 0.6784727573394775,
+        "rerank_score": 0.7689169645309448
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_117",
+        "score": 0.5726027488708496,
+        "rerank_score": 0.6377742886543274
+      }
+    ]
+  },
+  "Q11": {
+    "latency_s": 1.5206429000245407,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_367",
+        "score": 0.6406459212303162,
+        "rerank_score": 0.9208185076713562
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_11",
+        "score": 0.603545069694519,
+        "rerank_score": 0.3218877613544464
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_0",
+        "score": 0.6098536252975464,
+        "rerank_score": 0.2725013792514801
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_370",
+        "score": 0.5297550559043884,
+        "rerank_score": 0.26169538497924805
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_55",
+        "score": 0.5668620467185974,
+        "rerank_score": 0.24979524314403534
+      }
+    ]
+  },
+  "Q12": {
+    "latency_s": 2.0456323999678716,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_177",
+        "score": 0.5852950811386108,
+        "rerank_score": 0.9914885759353638
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_175",
+        "score": 0.6199792623519897,
+        "rerank_score": 0.4330027997493744
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_364",
+        "score": 0.5335699319839478,
+        "rerank_score": 0.007187333889305592
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_101",
+        "score": 0.5583336353302002,
+        "rerank_score": 0.0063472287729382515
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_65",
+        "score": 0.518110454082489,
+        "rerank_score": 0.004717057105153799
+      }
+    ]
+  },
+  "Q13": {
+    "latency_s": 1.6429802000056952,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_235",
+        "score": 0.6212059855461121,
+        "rerank_score": 0.9657192230224609
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_196",
+        "score": 0.6514360904693604,
+        "rerank_score": 0.9641497731208801
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_237",
+        "score": 0.5614694356918335,
+        "rerank_score": 0.8239413499832153
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_236",
+        "score": 0.6338874101638794,
+        "rerank_score": 0.7800052762031555
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_232",
+        "score": 0.5960489511489868,
+        "rerank_score": 0.24563683569431305
+      }
+    ]
+  },
+  "Q14": {
+    "latency_s": 1.6260956999612972,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_196",
+        "score": 0.809029757976532,
+        "rerank_score": 0.9998672008514404
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_225",
+        "score": 0.6701309680938721,
+        "rerank_score": 0.19699563086032867
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_195",
+        "score": 0.5201206207275391,
+        "rerank_score": 0.01599852181971073
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_259",
+        "score": 0.49157464504241943,
+        "rerank_score": 0.008299431763589382
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_175",
+        "score": 0.5012383460998535,
+        "rerank_score": 0.007622450590133667
+      }
+    ]
+  },
+  "Q15": {
+    "latency_s": 1.6604798999615014,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_165",
+        "score": 0.6639684438705444,
+        "rerank_score": 0.9652463793754578
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_161",
+        "score": 0.5581986308097839,
+        "rerank_score": 0.5820689797401428
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_160",
+        "score": 0.5717670321464539,
+        "rerank_score": 0.5346102714538574
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_101",
+        "score": 0.6438131332397461,
+        "rerank_score": 0.41134533286094666
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_102",
+        "score": 0.5444443821907043,
+        "rerank_score": 0.19739489257335663
+      }
+    ]
+  },
+  "Q16": {
+    "latency_s": 1.5219735999125987,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_254",
+        "score": 0.7330432534217834,
+        "rerank_score": 0.9946967363357544
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_55",
+        "score": 0.6488561630249023,
+        "rerank_score": 0.8720728158950806
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_321",
+        "score": 0.6223086714744568,
+        "rerank_score": 0.8631110191345215
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_253",
+        "score": 0.6671470403671265,
+        "rerank_score": 0.8105351328849792
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_94",
+        "score": 0.6101498603820801,
+        "rerank_score": 0.7744899392127991
+      }
+    ]
+  },
+  "Q17": {
+    "latency_s": 1.5641633999766782,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_11",
+        "score": 0.668766438961029,
+        "rerank_score": 0.9983270764350891
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_65",
+        "score": 0.5864875316619873,
+        "rerank_score": 0.9410644173622131
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_318",
+        "score": 0.582626461982727,
+        "rerank_score": 0.6627771258354187
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_283",
+        "score": 0.5536596775054932,
+        "rerank_score": 0.6503481268882751
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_311",
+        "score": 0.6536883115768433,
+        "rerank_score": 0.5451842546463013
+      }
+    ]
+  },
+  "Q18": {
+    "latency_s": 1.5444623999064788,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_244",
+        "score": 0.6317640542984009,
+        "rerank_score": 0.973831057548523
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_242",
+        "score": 0.6308974027633667,
+        "rerank_score": 0.8547019362449646
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_103",
+        "score": 0.6131784319877625,
+        "rerank_score": 0.6541623473167419
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_104",
+        "score": 0.5903275012969971,
+        "rerank_score": 0.5438030362129211
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_55",
+        "score": 0.6177151203155518,
+        "rerank_score": 0.35994866490364075
+      }
+    ]
+  },
+  "Q19": {
+    "latency_s": 1.595943999942392,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_258",
+        "score": 0.6721461415290833,
+        "rerank_score": 0.17407789826393127
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_253",
+        "score": 0.5522916316986084,
+        "rerank_score": 0.16771291196346283
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_94",
+        "score": 0.5676604509353638,
+        "rerank_score": 0.16575509309768677
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_128",
+        "score": 0.55510014295578,
+        "rerank_score": 0.14713002741336823
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_101",
+        "score": 0.6410267949104309,
+        "rerank_score": 0.08101605623960495
+      }
+    ]
+  },
+  "Q20": {
+    "latency_s": 1.6282650999492034,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_196",
+        "score": 0.8178530335426331,
+        "rerank_score": 0.9998819828033447
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_225",
+        "score": 0.6828984022140503,
+        "rerank_score": 0.11555664241313934
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_195",
+        "score": 0.5445572733879089,
+        "rerank_score": 0.010427889414131641
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_175",
+        "score": 0.5227932929992676,
+        "rerank_score": 0.009611967019736767
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_101",
+        "score": 0.5488371849060059,
+        "rerank_score": 0.0024177248124033213
+      }
+    ]
+  },
+  "Q21": {
+    "latency_s": 1.5911838000174612,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_162",
+        "score": 0.5814363956451416,
+        "rerank_score": 0.9945470094680786
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_362",
+        "score": 0.4958014488220215,
+        "rerank_score": 0.0008556601242162287
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_120",
+        "score": 0.45827746391296387,
+        "rerank_score": 0.0007195891812443733
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_11",
+        "score": 0.5218248963356018,
+        "rerank_score": 0.00052999472245574
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_260",
+        "score": 0.4611525535583496,
+        "rerank_score": 0.0004916466423310339
+      }
+    ]
+  },
+  "Q22": {
+    "latency_s": 1.4732035000342876,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_245",
+        "score": 0.6521206498146057,
+        "rerank_score": 0.9899494647979736
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_246",
+        "score": 0.6339201927185059,
+        "rerank_score": 0.9879279732704163
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_104",
+        "score": 0.6203936338424683,
+        "rerank_score": 0.9571356773376465
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_175",
+        "score": 0.6222262382507324,
+        "rerank_score": 0.7857533097267151
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_321",
+        "score": 0.5364468097686768,
+        "rerank_score": 0.6107751727104187
+      }
+    ]
+  },
+  "Q23": {
+    "latency_s": 1.5245573000283912,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_55",
+        "score": 0.6247846484184265,
+        "rerank_score": 0.07573038339614868
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_65",
+        "score": 0.5860387086868286,
+        "rerank_score": 0.05792035162448883
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_11",
+        "score": 0.6605068445205688,
+        "rerank_score": 0.05557043105363846
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_54",
+        "score": 0.5766876935958862,
+        "rerank_score": 0.04866952821612358
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_362",
+        "score": 0.5741887092590332,
+        "rerank_score": 0.032414428889751434
+      }
+    ]
+  },
+  "Q24": {
+    "latency_s": 1.560488700051792,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_260",
+        "score": 0.47357189655303955,
+        "rerank_score": 0.06294810771942139
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_370",
+        "score": 0.4695773720741272,
+        "rerank_score": 0.027641279622912407
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_259",
+        "score": 0.5106782913208008,
+        "rerank_score": 0.018694305792450905
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_196",
+        "score": 0.46088945865631104,
+        "rerank_score": 0.017841199412941933
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_362",
+        "score": 0.4632111191749573,
+        "rerank_score": 0.003599313320592046
+      }
+    ]
+  },
+  "Q25": {
+    "latency_s": 1.4256237000226974,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_311",
+        "score": 0.623699963092804,
+        "rerank_score": 0.24652640521526337
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_11",
+        "score": 0.6009155511856079,
+        "rerank_score": 0.13601158559322357
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_224",
+        "score": 0.5416449904441833,
+        "rerank_score": 0.12093567103147507
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_362",
+        "score": 0.5214069485664368,
+        "rerank_score": 0.07849787175655365
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_65",
+        "score": 0.5792471170425415,
+        "rerank_score": 0.050711240619421005
+      }
+    ]
+  },
+  "Q26": {
+    "latency_s": 1.492435700027272,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_362",
+        "score": 0.49719560146331787,
+        "rerank_score": 0.022809788584709167
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_101",
+        "score": 0.49127650260925293,
+        "rerank_score": 0.018678126856684685
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_321",
+        "score": 0.48760753870010376,
+        "rerank_score": 0.017133373767137527
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_11",
+        "score": 0.5194980502128601,
+        "rerank_score": 0.01318262703716755
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_311",
+        "score": 0.5390524864196777,
+        "rerank_score": 0.010419085621833801
+      }
+    ]
+  },
+  "Q27": {
+    "latency_s": 1.5225772999692708,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_362",
+        "score": 0.724653959274292,
+        "rerank_score": 0.9802830219268799
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_120",
+        "score": 0.5042492747306824,
+        "rerank_score": 0.06957340240478516
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_11",
+        "score": 0.5795714855194092,
+        "rerank_score": 0.030758602544665337
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_311",
+        "score": 0.5232944488525391,
+        "rerank_score": 0.02771710231900215
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_55",
+        "score": 0.5031455755233765,
+        "rerank_score": 0.00796213373541832
+      }
+    ]
+  },
+  "Q28": {
+    "latency_s": 1.6848544999957085,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_11",
+        "score": 0.6377495527267456,
+        "rerank_score": 0.04918066784739494
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_101",
+        "score": 0.5721546411514282,
+        "rerank_score": 0.013163591735064983
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_175",
+        "score": 0.5139927864074707,
+        "rerank_score": 0.013095942325890064
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_55",
+        "score": 0.5585503578186035,
+        "rerank_score": 0.009202606976032257
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_323",
+        "score": 0.5417072176933289,
+        "rerank_score": 0.008279201574623585
+      }
+    ]
+  },
+  "Q29": {
+    "latency_s": 1.8382501000305638,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_101",
+        "score": 0.6361204385757446,
+        "rerank_score": 0.03261519595980644
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_102",
+        "score": 0.5507087707519531,
+        "rerank_score": 0.017880797386169434
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_196",
+        "score": 0.5449662804603577,
+        "rerank_score": 0.016168013215065002
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_55",
+        "score": 0.5477575063705444,
+        "rerank_score": 0.015879319980740547
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_225",
+        "score": 0.6066368818283081,
+        "rerank_score": 0.004434716887772083
+      }
+    ]
+  },
+  "Q30": {
+    "latency_s": 1.4801350999623537,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_224",
+        "score": 0.5756497979164124,
+        "rerank_score": 0.11482241749763489
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_101",
+        "score": 0.5848135948181152,
+        "rerank_score": 0.02382742613554001
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_321",
+        "score": 0.5390015840530396,
+        "rerank_score": 0.013382671400904655
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_11",
+        "score": 0.6219032406806946,
+        "rerank_score": 0.007907751016318798
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_318",
+        "score": 0.5546668767929077,
+        "rerank_score": 0.005676220636814833
+      }
+    ]
+  },
+  "Q31": {
+    "latency_s": 1.6939139999449253,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_254",
+        "score": 0.6707156896591187,
+        "rerank_score": 0.9618821740150452
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_367",
+        "score": 0.6658503413200378,
+        "rerank_score": 0.7018517255783081
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_55",
+        "score": 0.6503975987434387,
+        "rerank_score": 0.4489877223968506
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_253",
+        "score": 0.6535704135894775,
+        "rerank_score": 0.441961407661438
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_3",
+        "score": 0.5925046801567078,
+        "rerank_score": 0.1682790070772171
+      }
+    ]
+  },
+  "Q32": {
+    "latency_s": 1.8345834999345243,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_162",
+        "score": 0.6950415372848511,
+        "rerank_score": 0.9992461204528809
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_11",
+        "score": 0.4755594730377197,
+        "rerank_score": 0.001168729504570365
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_259",
+        "score": 0.3778749704360962,
+        "rerank_score": 0.0009412334766238928
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_65",
+        "score": 0.42089658975601196,
+        "rerank_score": 0.0007260930142365396
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_258",
+        "score": 0.37990903854370117,
+        "rerank_score": 0.0006520774913951755
+      }
+    ]
+  },
+  "Q33": {
+    "latency_s": 2.133431199938059,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_177",
+        "score": 0.6203117370605469,
+        "rerank_score": 0.9864712357521057
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_171",
+        "score": 0.5856035351753235,
+        "rerank_score": 0.7743897438049316
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_175",
+        "score": 0.6138443946838379,
+        "rerank_score": 0.5787490010261536
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_196",
+        "score": 0.5043072700500488,
+        "rerank_score": 0.03434458002448082
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_260",
+        "score": 0.49254900217056274,
+        "rerank_score": 0.02266521193087101
+      }
+    ]
+  },
+  "Q34": {
+    "latency_s": 1.8371030000271276,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_233",
+        "score": 0.5391196012496948,
+        "rerank_score": 0.9900332093238831
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_235",
+        "score": 0.5747315883636475,
+        "rerank_score": 0.9887058734893799
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_196",
+        "score": 0.7125073075294495,
+        "rerank_score": 0.929436445236206
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_237",
+        "score": 0.5581984519958496,
+        "rerank_score": 0.9143856763839722
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_236",
+        "score": 0.5404536724090576,
+        "rerank_score": 0.2413083165884018
+      }
+    ]
+  },
+  "Q35": {
+    "latency_s": 1.7417335000354797,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_102",
+        "score": 0.6489137411117554,
+        "rerank_score": 0.6824753284454346
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_101",
+        "score": 0.7069441080093384,
+        "rerank_score": 0.6128811836242676
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_247",
+        "score": 0.5849869847297668,
+        "rerank_score": 0.4845273196697235
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_103",
+        "score": 0.5802053809165955,
+        "rerank_score": 0.34372565150260925
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_104",
+        "score": 0.6001328229904175,
+        "rerank_score": 0.10367726534605026
+      }
+    ]
+  },
+  "Q36": {
+    "latency_s": 1.8407418999122456,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_245",
+        "score": 0.7106082439422607,
+        "rerank_score": 0.9974606037139893
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_246",
+        "score": 0.7195334434509277,
+        "rerank_score": 0.9812121987342834
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_247",
+        "score": 0.6812900304794312,
+        "rerank_score": 0.4346625804901123
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_244",
+        "score": 0.5706813931465149,
+        "rerank_score": 0.17898669838905334
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_46",
+        "score": 0.44516146183013916,
+        "rerank_score": 0.0646778866648674
+      }
+    ]
+  },
+  "Q37": {
+    "latency_s": 2.225044299964793,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_161",
+        "score": 0.5393950343132019,
+        "rerank_score": 0.49394047260284424
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_166",
+        "score": 0.5002550482749939,
+        "rerank_score": 0.2858752906322479
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_196",
+        "score": 0.5133126974105835,
+        "rerank_score": 0.08343473821878433
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_259",
+        "score": 0.521255612373352,
+        "rerank_score": 0.028710735961794853
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_175",
+        "score": 0.5205091238021851,
+        "rerank_score": 0.014268647879362106
+      }
+    ]
+  },
+  "Q38": {
+    "latency_s": 1.8651341999648139,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_55",
+        "score": 0.51874840259552,
+        "rerank_score": 0.011920906603336334
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_175",
+        "score": 0.5526425242424011,
+        "rerank_score": 0.010738211683928967
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_101",
+        "score": 0.5186177492141724,
+        "rerank_score": 0.005359758622944355
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_11",
+        "score": 0.5626623630523682,
+        "rerank_score": 0.0038469305727630854
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_224",
+        "score": 0.5380850434303284,
+        "rerank_score": 0.0032991012558341026
+      }
+    ]
+  },
+  "Q39": {
+    "latency_s": 1.8035510999616235,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_364",
+        "score": 0.8173102140426636,
+        "rerank_score": 0.9818475246429443
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_346",
+        "score": 0.617182731628418,
+        "rerank_score": 0.6985206007957458
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_13",
+        "score": 0.5746620893478394,
+        "rerank_score": 0.6953709125518799
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_363",
+        "score": 0.5811951160430908,
+        "rerank_score": 0.19675540924072266
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_345",
+        "score": 0.5990888476371765,
+        "rerank_score": 0.17528663575649261
+      }
+    ]
+  },
+  "Q40": {
+    "latency_s": 1.8191828000126407,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_362",
+        "score": 0.7826433181762695,
+        "rerank_score": 0.998786985874176
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_156",
+        "score": 0.5866010189056396,
+        "rerank_score": 0.23447731137275696
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_11",
+        "score": 0.6089236736297607,
+        "rerank_score": 0.22838160395622253
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_318",
+        "score": 0.48545682430267334,
+        "rerank_score": 0.1648150235414505
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_361",
+        "score": 0.5362000465393066,
+        "rerank_score": 0.09981381148099899
+      }
+    ]
+  },
+  "Q41": {
+    "latency_s": 1.7848124000011012,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_11",
+        "score": 0.6886442303657532,
+        "rerank_score": 0.9973616003990173
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_65",
+        "score": 0.5591411590576172,
+        "rerank_score": 0.8560639023780823
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_55",
+        "score": 0.605898916721344,
+        "rerank_score": 0.5976893901824951
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_101",
+        "score": 0.6559874415397644,
+        "rerank_score": 0.5292297601699829
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_284",
+        "score": 0.547099769115448,
+        "rerank_score": 0.39561349153518677
+      }
+    ]
+  },
+  "Q42": {
+    "latency_s": 1.7954956999747083,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_250",
+        "score": 0.5819395184516907,
+        "rerank_score": 0.6029183268547058
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_175",
+        "score": 0.5970591306686401,
+        "rerank_score": 0.10791299492120743
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_55",
+        "score": 0.5241381525993347,
+        "rerank_score": 0.0038930175360292196
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_101",
+        "score": 0.4985165596008301,
+        "rerank_score": 0.0030852684285491705
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_65",
+        "score": 0.5308437347412109,
+        "rerank_score": 0.0030269341077655554
+      }
+    ]
+  },
+  "Q43": {
+    "latency_s": 1.9010445999447256,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_254",
+        "score": 0.6429869532585144,
+        "rerank_score": 0.9932360053062439
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_138",
+        "score": 0.5648458003997803,
+        "rerank_score": 0.8855450749397278
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_253",
+        "score": 0.6353710889816284,
+        "rerank_score": 0.8521520495414734
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_260",
+        "score": 0.5639641880989075,
+        "rerank_score": 0.720420241355896
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_259",
+        "score": 0.5761603116989136,
+        "rerank_score": 0.6565039753913879
+      }
+    ]
+  },
+  "Q44": {
+    "latency_s": 1.9782722999807447,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_175",
+        "score": 0.6892619729042053,
+        "rerank_score": 0.9568372964859009
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_173",
+        "score": 0.5484217405319214,
+        "rerank_score": 0.5857877135276794
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_174",
+        "score": 0.49085456132888794,
+        "rerank_score": 0.02721046842634678
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_196",
+        "score": 0.5066112279891968,
+        "rerank_score": 0.013762175105512142
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_364",
+        "score": 0.5218232870101929,
+        "rerank_score": 0.007487427443265915
+      }
+    ]
+  },
+  "Q45": {
+    "latency_s": 1.8295913999900222,
+    "hits": [
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_258",
+        "score": 0.7586151361465454,
+        "rerank_score": 0.9964571595191956
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_260",
+        "score": 0.7253807783126831,
+        "rerank_score": 0.9800969958305359
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_259",
+        "score": 0.7472878098487854,
+        "rerank_score": 0.9497658014297485
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_253",
+        "score": 0.6612265110015869,
+        "rerank_score": 0.8403931856155396
+      },
+      {
+        "chunk_id": "SNHU_STARS_2026_chunk_128",
+        "score": 0.5475014448165894,
+        "rerank_score": 0.5492849349975586
+      }
+    ]
+  }
+}

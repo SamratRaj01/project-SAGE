@@ -1,0 +1,94 @@
+TASK: Build and run a retrieval comparison experiment in a new directory
+`exp-retrieval-comparison/` at the project root (C:\Users\Prazol\Desktop\classes\A AI ML\capstone-project\project-SAGE).
+Read CLAUDE.md first and follow it. Do NOT modify anything under src/, config/, data/, tests/ or the xlsx
+file. Everything you create goes inside exp-retrieval-comparison/. Do not commit. Do not re-ingest.
+Windows; use .venv\Scripts\python (add -I only when running scripts that read untrusted data).
+
+GOAL
+Test whether our retrieval system (vector search + cross-encoder rerank) retrieves the right evidence for
+claims better than Claude doing the retrieval itself, using one report as the source of truth.
+
+DATA
+- Test set: exp-retrieval-comparison/Fact Checker MVP Test Set.xlsx, sheet "Test Set". Columns: id, user _uery,
+  claim, expected_verdict, expected_fix, expected_source, evidence_quote, claim_difficulty, chunk_id.
+  Read columns by header name, never by position.
+  IGNORE the column headed "user _uery" (sic, with a space and no "q"). Do not use it anywhere, and
+  do not use it as query text. Queries come from the "claim" column only.
+- Gold: column `chunk_id`. A cell holds one or more ids joined with " | ", e.g.
+  "SNHU_STARS_2026_chunk_254 | SNHU_STARS_2026_chunk_246". A claim is a HIT if a returned chunk is in
+  its gold set. Rows with an empty chunk_id (Q23-Q30) are the "no supporting source" rows.
+  Q43 and Q44 have expected_verdict "source not found" but DO have a chunk_id; keep them in the
+  gold-labeled set and also report results with them excluded.
+- Report text for arm C: the cached Docling JSON data/processed/SNHU_STARS_2026.json (use its
+  texts/tables, which carry page_no). Chunk text for scoring: the Chroma collection via
+  sustaincheck.factory / get_settings(). Chunk ids are `{source}_chunk_{i}`.
+
+ARMS (run in this order, one after another)
+A. Vector only: our retriever with reranking disabled (SUSTAINCHECK_RERANKING__ENABLED=false or the
+   equivalent setting; check config.py), top_k=5.
+B. Vector + rerank: the current default pipeline, top_k=5.
+   A and B query with the claim text only. Record chunk id, score, rank, latency per claim.
+C. Claude searching the report itself, with no vector store, no embeddings, no retriever.
+   Claude may only read/grep the cached report text. For each claim it returns up to 3 verbatim quotes
+   plus page numbers that support or contradict the claim, or "NONE" if the report has nothing relevant.
+D. Claude given our retrieval: for each claim, hand Claude only the top-5 chunks from arm B (text only,
+   no ids, no scores, no gold) and ask for the same output as C: up to 3 verbatim quotes taken from
+   those chunks, or "NONE".
+
+BLINDING (important, this decides whether the result is valid)
+Arms C and D must not see the gold. Do it in this order and write down in SETUP.md that you did:
+1. Write claims_only.csv (id, claim only) before anything else.
+2. Run A and B and save their outputs.
+3. Produce arm C and D answers using ONLY claims_only.csv, the report text, and (for D) the saved
+   top-5 chunk texts from B. While doing this, do NOT open the xlsx, the chunk_id column, evidence_quote,
+   expected_source, expected_verdict, or any scoring file. Save the raw answers to c_answers.json and
+   d_answers.json (one entry per claim id: quotes, pages, NONE flag) BEFORE any scoring.
+4. Only then load the gold and score all four arms.
+Answer arms C and D yourself, claim by claim, by reading; do not write code that guesses answers.
+Be honest in the writeup that the same agent built the pipeline and answered C/D, and that the
+blinding is procedural, not enforced.
+
+SCORING (write scoring code in run_experiment.py; map quotes to chunk ids by whitespace/case-normalized
+substring match against chunk text; a quote that matches no chunk is FABRICATED for arms C and D)
+For claims with gold:
+- hit@1, hit@3, hit@5 (any gold chunk in the top n; for C and D rank by order the quotes were given)
+- MRR
+- full-gold recall@5 (all gold chunks found), reported separately for multi-chunk claims
+- precision@k for A and B
+- fabricated-quote rate (C and D): share of quotes not found verbatim in any chunk
+- wrong-evidence rate (C and D): quotes real but in no gold chunk
+For "no supporting source" claims (Q23-Q30, and a second pass including Q43/Q44):
+- A and B always return something, so report the top-1 score for these claims vs. for gold claims, and
+  the false-positive rate and miss rate at a few score thresholds, plus the best-threshold accuracy.
+- C and D: abstention accuracy (share answered NONE) on these, and wrongful-NONE rate on gold claims.
+Also report:
+- breakdown by expected_verdict and by claim_difficulty
+- mean latency per claim for A and B; for C and D just state they are manual, untimed
+- a table of every claim where arms disagree on hit/miss, with the claim text and the gold ids
+- 95% bootstrap confidence intervals for hit@3 and MRR (n is about 37, so say plainly when differences
+  are within noise)
+
+FILES TO CREATE in exp-retrieval-comparison/
+- SETUP.md: readable, sequential description of the experiment (goal, data, arms A-D, blinding steps as
+  actually carried out, metric definitions, known limitations such as one report, one run, same-agent
+  bias, gold built by text matching with a few judgment calls on Q22, Q36, Q41, Q45).
+- claims_only.csv
+- run_experiment.py: runs A and B, writes a_results.json and b_results.json, and has a `score` mode that
+  reads a/b/c/d results plus the xlsx and writes the outputs below. Keep comments tight, line length
+  100, run `.venv\Scripts\python -m ruff check exp-retrieval-comparison` and fix issues.
+- a_results.json, b_results.json, c_answers.json, d_answers.json
+- per_claim_results.csv (one row per claim and arm: returned chunk ids, hit flags, rank of first gold)
+- RESULTS.md: summary table of all metrics per arm, the disagreement table, the no-source analysis, and
+  3-5 plain-language conclusions. State which arm won on which metric, and where the gap is smaller than
+  the confidence interval. Do not oversell; if Claude-only (C) matches or beats retrieval on one report,
+  say so and give the argument for retrieval separately (cost, determinism, verifiable citations,
+  scaling to many reports) as an argument rather than a measured result.
+
+WHEN DONE
+Print the final summary table and the file list. Do not edit docs/PROGRESS.md or docs/DECISIONS.md unless
+asked; mention in your final message that a D-entry may be worth adding for the comparison.
+
+A few notes on the prompt:
+- The subagent will act on Q43 and Q44 as you labeled them, so they appear both included and excluded.
+- Arm C here is agentic Claude searching the report text, not the whole report stuffed into a prompt. That's the realistic Claude Code baseline.
+- If you later add a Gemini or Claude API key, a separate arm could use the whole-report-in-context version.
