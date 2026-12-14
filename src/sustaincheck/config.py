@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Literal
 
 from dotenv import load_dotenv
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, SecretStr, model_validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -31,6 +31,7 @@ class PathsConfig(BaseModel):
     vector_db_dir: Path = Path("data/vector_db")
     eval_questions: Path = Path("config/eval_questions.yaml")
     reports: Path = Path("config/reports.yaml")
+    test_drafts: Path = Path("config/test_drafts.yaml")
 
     @model_validator(mode="after")
     def _make_absolute(self) -> PathsConfig:
@@ -39,6 +40,7 @@ class PathsConfig(BaseModel):
         self.vector_db_dir = _resolve(self.vector_db_dir)
         self.eval_questions = _resolve(self.eval_questions)
         self.reports = _resolve(self.reports)
+        self.test_drafts = _resolve(self.test_drafts)
         return self
 
 
@@ -76,6 +78,26 @@ class RerankingConfig(BaseModel):
     batch_size: int = Field(16, gt=0)
 
 
+class InstitutionConfig(BaseModel):
+    name: str = "Southern New Hampshire University"
+    short_name: str = "SNHU"
+
+
+class LLMConfig(BaseModel):
+    provider: str = "gemini"
+    model: str = "gemini-3.5-flash-lite"
+    api_key: SecretStr | None = None  # .env only; SecretStr keeps it out of `sustaincheck config`
+
+
+class CheckingConfig(BaseModel):
+    max_words: int = Field(5000, gt=0)
+    max_claims: int = Field(50, gt=0)
+
+
+class VerificationConfig(BaseModel):
+    number_tolerance: float = Field(0.01, ge=0, lt=1)
+
+
 class ApiConfig(BaseModel):
     host: str = "127.0.0.1"
     port: int = Field(8000, gt=0, lt=65536)
@@ -104,6 +126,10 @@ class Settings(BaseSettings):
     vector_store: VectorStoreConfig = VectorStoreConfig()
     retrieval: RetrievalConfig = RetrievalConfig()
     reranking: RerankingConfig = RerankingConfig()
+    institution: InstitutionConfig = InstitutionConfig()
+    llm: LLMConfig = LLMConfig()
+    checking: CheckingConfig = CheckingConfig()
+    verification: VerificationConfig = VerificationConfig()
     api: ApiConfig = ApiConfig()
     logging: LoggingConfig = LoggingConfig()
 

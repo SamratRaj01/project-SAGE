@@ -274,3 +274,75 @@ already stores in the JSON (low 64 bits), and parses again when they differ. The
 when the PDF is absent or the JSON records no hash. Amends D-005's caching rule.
 **Consequences:** Updating a report means replacing the PDF and running `sustaincheck ingest`. The
 whole report is still re-embedded when any chunk changes. Existing caches need no migration.
+
+### D-022 · Claim extraction: the LLM lists claims, code checks them · 2026-12-10
+**Context:** First half of Pipeline 2. Approved design:
+`docs/superpowers/specs/2026-12-10-claim-check-design.md`. There is no API key yet.
+**Decision:** `ClaimExtractor` asks an `LLMClient` (protocol) for claims with their exact words.
+Code drops a claim whose quote isn't in the draft and lists numbers no claim covers as
+`not_checked`; a number counts as covered only if the claim's own text states it. What the app
+returns (`CheckResult`, with `schema_version`) is separate from what the LLM returns
+(`ExtractedClaims`). Verdicts are the proposal's three; a plainly wrong claim is `needs_a_fix`.
+Who "we" means is the `institution` setting. Until there is a key, `llm.provider: fake` uses keyword
+rules, and the CLI says so on every run.
+**Consequences:** A real provider is one class in `llm/` and one branch in `factory.build_llm`.
+`eval-claims` on the fake model only shows that the code runs. Percentages are never scaled by 100
+(the report's `0.2003864` is 0.2%).
+
+### D-023 · Gemini Flash-Lite as the LLM · 2026-12-10
+**Context:** Samrat has a Gemini key and asked for the simplest Flash model. D-022's keyword
+stand-in is no longer needed.
+**Decision:** `llm/gemini.py` calls `gemini-3.5-flash-lite` ($0.30 in / $2.50 out per 1M tokens;
+free tier available) through the Interactions API, since Google now calls `generateContent` legacy.
+The output schema is sent with the request and validated again in code, with one retry.
+`store=False`, because the default keeps requests on Google's servers (1 day free, 55 days paid).
+An unfinished answer is an error, never a short list of claims. Tests use a scripted client.
+Supersedes the fake-model part of D-022; the rest of it stands.
+**Consequences:** `llm.model` switches to `gemini-3.8-flash` without code changes. On the free tier
+Google may use the content to improve its products, so only public or self-written text goes to it
+until there is written permission and a paid tier. The proposal's model comparison is still to do.
+
+### D-024 · Claim check: the LLM judges, code can overrule it · 2026-12-10
+**Context:** Second half of Pipeline 2. On unseen claims Gemini read STARS's `0.4237` (percent, printed
+with no sign) as 42% and approved "half of SNHU's electricity comes from solar panels", even though
+the prompt warned about it.
+**Decision:** `ClaimVerifier` sends the top passages and one claim, and gets a verdict with a passage
+id, quote, number pairs and rewrite. Code checks the quote is in the passage, the numbers agree
+(`verification/numbers.py`), and the rewrite has no number from outside the quote. One retry with the
+reason, then `no_source_found`; a bad rewrite alone keeps `needs_a_fix` without one. Known traps are
+handled in code, not only in the prompt: a % sign is added to percentage fields before the LLM sees
+them, kWh is rejected against MWh, and the extractor writes "half" as 50% so it gets compared.
+**Evidence** (`gemini-3.5-flash-lite`, self-written claims): first unseen set, 8/10 wrong claims caught
+and 2/6 false alarms; second unseen set, after fixes, 7/8 and 2/8; all 42 drafts after tuning on both,
+25/25 and 2/19. Verdict matched on 42/44.
+**Consequences:** The last row is a regression baseline, not an accuracy estimate. Both remaining
+false alarms are search misses (the passage isn't in the top 20). A claim without digits that the LLM
+misses isn't reported anywhere. `no_source_found` after a failed check explains itself; otherwise it
+carries nothing.
+
+### D-025 · One request per draft check · 2026-12-10
+**Context:** Stage 3 of the claim-check design: the API route and the screen. A check takes about 5 s
+per claim.
+**Decision:** `POST /api/check` takes `{text}` and answers with the whole `CheckResult` when done; the
+screen shows a spinner that says how long to expect. Considered: streaming claims as they finish, or
+a background job with polling. Both show progress but add state to the API and frontend; basics
+first. The LLM client is built per check, so a missing key leaves search working. An empty library
+is refused (503), because every claim would come back as "No source found". LLM failures are 502
+with the reason, and the frontend now shows the reason of any 5xx that has one. Both screens stay
+mounted, so switching doesn't lose a draft or a running check; no router.
+**Consequences:** Leaving the page doesn't stop a check that has started, so it is still paid for. A long
+draft can outlast a proxy timeout when hosted; streaming or parallel checks would fix that. The
+screen tells users the draft goes to Google Gemini.
+
+### D-026 · Repo-local venv, `make dev` without bash · 2026-12-14
+**Context:** `make dev` failed on a collaborator's Windows machine. Windows paths always contain `:`
+(`C:\...`), so D-011 sent every Windows checkout to the same `~/.venvs/sustaincheck`, and checkouts
+collided. `scripts/dev.sh` needed bash and curl, and the Makefile assumed `.venv/bin/python`.
+**Decision:** The venv is always `.venv` in the repo (`VENV=` still overrides). The Makefile uses
+`.venv/Scripts/python.exe` and `python` on Windows, `.venv/bin/python` and `python3` elsewhere, and
+copies `.env` with Python instead of `cp`. `scripts/dev.py` (standard library only) replaces
+`dev.sh`: it waits for `/api/health`, starts Vite and stops both on Ctrl+C (`taskkill /T` on
+Windows). `.gitattributes` normalises line endings to LF in the repo. Supersedes D-011.
+**Consequences:** On macOS/Linux, a repo path containing `:` makes `python -m venv` fail again; move
+the repo or pass `VENV=<path>`. Windows still needs GNU make (e.g. `winget install GnuWin32.Make`),
+or run `.venv\Scripts\python scripts\dev.py` directly.

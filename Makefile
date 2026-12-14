@@ -1,41 +1,42 @@
-# python -m venv refuses paths containing ':', so there the venv lives in ~/.venvs and .venv links to it
-ifneq (,$(findstring :,$(CURDIR)))
-VENV ?= $(HOME)/.venvs/sustaincheck
-else
+# The venv always lives in the repo (D-026). Windows venvs put python in Scripts/, not bin/.
 VENV ?= .venv
-endif
+ifeq ($(OS),Windows_NT)
+PYTHON ?= python
+PY := $(VENV)/Scripts/python.exe
+else
+PYTHON ?= python3
 PY := $(VENV)/bin/python
+endif
 
 .PHONY: setup test lint format ingest eval serve dev web-test
 
 setup:
-	python3 -m venv "$(VENV)"
-	@if [ "$(VENV)" != .venv ] && [ ! -e .venv ]; then ln -s "$(VENV)" .venv; fi
-	$(PY) -m pip install --upgrade pip
-	$(PY) -m pip install -e ".[dev]"
-	@test -f .env || cp .env.example .env
+	"$(PYTHON)" -m venv "$(VENV)"
+	"$(PY)" -m pip install --upgrade pip
+	"$(PY)" -m pip install -e ".[dev]"
+	"$(PY)" -c "import os, shutil; os.path.exists('.env') or shutil.copy('.env.example', '.env')"
 
 test:
-	$(PY) -m pytest
+	"$(PY)" -m pytest
 
 lint:
-	$(PY) -m ruff check src tests
+	"$(PY)" -m ruff check src tests scripts
 
 format:
-	$(PY) -m ruff format src tests
-	$(PY) -m ruff check --fix src tests
+	"$(PY)" -m ruff format src tests scripts
+	"$(PY)" -m ruff check --fix src tests scripts
 
 ingest:
-	$(PY) -m sustaincheck ingest
+	"$(PY)" -m sustaincheck ingest
 
 eval:
-	$(PY) -m sustaincheck eval
+	"$(PY)" -m sustaincheck eval
 
 serve:
-	$(PY) -m sustaincheck serve
+	"$(PY)" -m sustaincheck serve
 
 dev:
-	./scripts/dev.sh
+	"$(PY)" scripts/dev.py
 
 web-test:
 	npm --prefix frontend test

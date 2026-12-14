@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+from sustaincheck.claims.extractor import ClaimExtractor
 from sustaincheck.config import Settings
 from sustaincheck.embeddings.embedder import SentenceTransformerEmbedder
 from sustaincheck.ingestion.chunker import DocumentChunker
-from sustaincheck.interfaces import Chunker, Embedder, Reranker, VectorStore
+from sustaincheck.interfaces import Chunker, Embedder, LLMClient, Reranker, VectorStore
+from sustaincheck.llm.gemini import GeminiLLM
 from sustaincheck.reranking.cross_encoder import CrossEncoderReranker
 from sustaincheck.retrieval.retriever import Retriever
 from sustaincheck.store.chroma_store import ChromaVectorStore
+from sustaincheck.verification.verifier import ClaimVerifier
 
 
 def build_chunker(settings: Settings) -> Chunker:
@@ -58,4 +61,30 @@ def build_retriever(
         top_k=settings.retrieval.top_k,
         reranker=reranker or build_reranker(settings),
         candidates=settings.reranking.candidates,
+    )
+
+
+def build_llm(settings: Settings) -> LLMClient:
+    cfg = settings.llm
+    if cfg.provider != "gemini":
+        raise ValueError(f"Unknown llm.provider '{cfg.provider}'. Available: gemini")
+    if cfg.api_key is None or not cfg.api_key.get_secret_value():
+        raise ValueError("No Gemini API key. Set SUSTAINCHECK_LLM__API_KEY in .env.")
+    return GeminiLLM(cfg.model, cfg.api_key.get_secret_value())
+
+
+def build_extractor(settings: Settings, llm: LLMClient | None = None) -> ClaimExtractor:
+    return ClaimExtractor(
+        llm or build_llm(settings), settings.institution, settings.checking.max_claims
+    )
+
+
+def build_verifier(
+    settings: Settings, llm: LLMClient | None = None, retriever: Retriever | None = None
+) -> ClaimVerifier:
+    return ClaimVerifier(
+        llm or build_llm(settings),
+        retriever or build_retriever(settings),
+        settings.institution,
+        settings.verification.number_tolerance,
     )

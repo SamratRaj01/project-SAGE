@@ -52,6 +52,7 @@ SNHU_STARS_2026:
   - {question: "How much greenhouse gas comes from heating SNHU's buildings?", answer: "2,670.08", kind: everyday}
   - {question: "SNHU consumed 12,886 MWh of electricity.", answer: "12,886.625", kind: claim}
   - {question: "Southern New Hampshire University earned a STARS Silver rating with a score of 53.98.", answer: "53.98", kind: claim}
+  # a wrong claim, kept as a retrieval test: the report's 0.2003864 is a percentage (0.2%, not 20%)
   - {question: "About 20% of SNHU's energy comes from renewable sources.", answer: "0.2003864", kind: claim}
   - {question: "Over 96% of SNHU students study online.", answer: "96.15", kind: claim}
   - {question: "SNHU serves nearly 250,000 students.", answer: "249,831", kind: claim}
