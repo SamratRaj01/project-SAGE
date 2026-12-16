@@ -346,3 +346,40 @@ Windows). `.gitattributes` normalises line endings to LF in the repo. Supersedes
 **Consequences:** On macOS/Linux, a repo path containing `:` makes `python -m venv` fail again; move
 the repo or pass `VENV=<path>`. Windows still needs GNU make (e.g. `winget install GnuWin32.Make`),
 or run `.venv\Scripts\python scripts\dev.py` directly.
+
+### D-027 · Fact entries: form fields indexed on their own · 2026-12-15
+**Context:** Short searches missed. For "employees", MiniLM put commuting and benefits passages above
+the headcount; the 96.15% online-student figure sits in a passage mostly about reporting methods
+(vector rank 46 for "online students"). On 36 terse queries the answer was in the vector top 20 94% of
+the time but in the final top 5 only 78%. bge-reranker-v2-m3 over 50 passages reached 92%, at about
+3 s or more per search on an Apple GPU, which we can't afford. BM25 and a larger candidate pool added
+little.
+**Decision:** `ingestion/facts.py` copies every "label: value" form field with a number out of the
+chunks (no LLM, nothing reworded) into a second Chroma collection, `<collection>_facts`. A fact is
+embedded with the report header and points to its passage through its id. A fact the report repeats is
+kept once, for the first passage, so its copies can't fill the results. Search embeds the query once,
+gets the top 20 passages and top 10 facts, reranks them in one batch (facts without the header), and
+ranks each passage by the higher of its own score and its best fact's. Results are still passages.
+`facts.enabled: false` / `--no-facts` searches passages only; ingest always builds facts, so switching
+back never finds stale ones. Facts need the reranker: with `--no-rerank` search is plain cosine.
+Needs chromadb >= 1.5 (query by ids).
+**Evidence** (`sustaincheck eval-compare`, MiniLM, hit@1 / hit@5):
+
+| Questions | Vector only | + reranker (before) | + facts |
+|---|---|---|---|
+| report (16) | 62% / 100% | 88% / 100% | 94% / 100% |
+| everyday (13) | 69% / 77% | 69% / 85% | 69% / 92% |
+| claim (8) | 88% / 88% | 75% / 100% | 75% / 100% |
+| short (68) | 34% / 76% | 49% / 85% | 81% / 99% |
+| sloppy (20) | 30% / 65% | 25% / 65% | 35% / 75% |
+| text (14) | 64% / 86% | 79% / 100% | 79% / 100% |
+| Median time per search (Apple GPU) | 49 ms | 206 ms | 235 ms |
+
+6- and 30-word snippets of passages: top-3 65% -> 64% and 95% -> 95%. `eval-claims`, one run: 25/25
+wrong claims caught, 1/19 false alarms (D-024: 2/19), 43/44 verdicts matched.
+**Consequences:** About half the `short` questions were used for tuning and the rest were written after
+seeing the facts, so that row is optimistic; `sloppy` and `text` were never tuned on. Typos remain weak
+("stars raiting"). Reranking 10 passages instead of 20 saves about a third of the rerank time and
+keeps the gain on short searches, but loses 2-3 points on passage snippets. The rules fit STARS forms;
+a report without "label: value" fields gets no facts and searches as before. Replaces the planned
+facts table for search; no unit or period is stored.

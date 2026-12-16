@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import random
+import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import get_args
 
 import numpy as np
 import yaml
@@ -32,9 +34,7 @@ def sanity_check(retriever: Retriever, source: str) -> SanityReport:
     norms = np.linalg.norm(vecs, axis=1)
     # fp16/bf16 models give norms like 0.998-1.004
     if not np.allclose(norms, 1.0, atol=1e-2):
-        raise RuntimeError(
-            f"Vectors not normalised (min {norms.min():.3f}, max {norms.max():.3f})"
-        )
+        raise RuntimeError(f"Vectors not normalised (min {norms.min():.3f}, max {norms.max():.3f})")
 
     warnings: list[str] = []
     mean_sim = max_sim = 0.0
@@ -55,17 +55,17 @@ class SelfRetrievalReport:
 
 
 def self_retrieval(
-    retriever: Retriever, source: str, sample_size: int = 20, seed: int = 0
+    retriever: Retriever, source: str, sample_size: int = 20, seed: int = 0, words: int = 30
 ) -> SelfRetrievalReport:
-    """A ~30-word snippet from chunk N should retrieve chunk N. Expect top-3 near 100%."""
+    """A snippet from chunk N should retrieve chunk N. Expect top-3 near 100% at 30 words."""
     ids, texts, _ = retriever.store.get_embeddings(source)
     rng = random.Random(seed)
     sample = rng.sample(range(len(ids)), k=min(sample_size, len(ids)))
     top1 = top3 = 0
     for i in sample:
-        words = texts[i].split()
-        mid = len(words) // 2
-        probe = " ".join(words[max(0, mid - 15) : mid + 15])
+        body = texts[i].split()
+        start = max(0, len(body) // 2 - words // 2)
+        probe = " ".join(body[start : start + words])
         hit_ids = [r.id for r in retriever.search(probe, k=3, source=source)]
         top1 += hit_ids[0] == ids[i]
         top3 += ids[i] in hit_ids
@@ -131,7 +131,24 @@ def known_answers_by_kind(
     retriever: Retriever, source: str, items: list[KnownAnswer], k: int = 5
 ) -> dict[str, KnownAnswerReport]:
     reports = {"all": known_answers(retriever, source, items, k)}
-    for kind in ("report", "everyday", "claim"):
+    for kind in get_args(KnownAnswer.model_fields["kind"].annotation):
         if group := [qa for qa in items if qa.kind == kind]:
             reports[kind] = known_answers(retriever, source, group, k)
     return reports
+
+
+@dataclass
+class SpeedReport:
+    median: float
+    p95: float
+
+
+def search_speed(retriever: Retriever, queries: list[str]) -> SpeedReport:
+    """Seconds per search, embedding the query included."""
+    retriever.search(queries[0])  # warm-up
+    times = []
+    for q in queries:
+        start = time.perf_counter()
+        retriever.search(q)
+        times.append(time.perf_counter() - start)
+    return SpeedReport(float(np.median(times)), float(np.percentile(times, 95)))

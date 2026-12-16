@@ -36,12 +36,13 @@ def lib(tmp_path, sample_doc, report_info, word_tokenizer, fake_embedder):
         chunker=DocumentChunker(word_tokenizer),
         embedder=fake_embedder,
         store=ChromaVectorStore(tmp_path / "db", collection="test"),
+        facts=ChromaVectorStore(tmp_path / "db", collection="test_facts"),
     )
 
 
 def _ingest(lib, info=None):
     return ingest_report(
-        lib.pdf, info or lib.info, lib.settings, lib.chunker, lib.embedder, lib.store
+        lib.pdf, info or lib.info, lib.settings, lib.chunker, lib.embedder, lib.store, lib.facts
     )
 
 
@@ -78,4 +79,29 @@ def test_missing_entry_fails_before_parsing(lib, monkeypatch):
             lib.chunker,
             lib.embedder,
             lib.store,
+            lib.facts,
         )
+
+
+def test_ingest_stores_facts_apart_from_the_passages(lib):
+    result = _ingest(lib)
+    _, facts, vecs = lib.facts.get_embeddings("R")
+    assert sorted(facts) == [
+        "Total electricity consumption: 12,886.625",
+        "Total stationary fuel consumption: 14,365.72",
+    ]
+    assert result.num_facts == 2 and lib.store.count() == result.num_chunks
+
+
+def test_missing_facts_are_added_without_reembedding_passages(lib, monkeypatch):
+    _ingest(lib)
+    lib.facts.delete_source("R")
+    monkeypatch.setattr(lib.store, "replace_source", lambda *a: pytest.fail("re-embedded"))
+    assert not _ingest(lib).skipped and lib.facts.count() == 2
+
+
+def test_old_facts_are_removed_when_a_report_has_none(lib, monkeypatch):
+    _ingest(lib)
+    monkeypatch.setattr("sustaincheck.pipelines.build_library.build_facts", lambda chunks: [])
+    assert _ingest(lib).num_facts == 0 and lib.facts.count() == 0
+    assert _ingest(lib).skipped

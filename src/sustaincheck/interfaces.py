@@ -48,8 +48,14 @@ class VectorStore(Protocol):
 
     def replace_source(self, chunks: Sequence[Chunk], embeddings: np.ndarray) -> None: ...
 
+    def delete_source(self, source: str) -> None: ...
+
     def query(
-        self, embedding: np.ndarray, k: int = 5, source: str | None = None
+        self,
+        embedding: np.ndarray,
+        k: int = 5,
+        source: str | None = None,
+        ids: list[str] | None = None,
     ) -> list[SearchResult]: ...
 
 

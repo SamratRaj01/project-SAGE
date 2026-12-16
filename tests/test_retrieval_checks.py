@@ -6,6 +6,8 @@ from sustaincheck.evaluation.retrieval_checks import (
     load_known_answers,
     relevance_gap,
     sanity_check,
+    search_speed,
+    self_retrieval,
 )
 from sustaincheck.retrieval.retriever import Retriever
 from sustaincheck.schemas import KnownAnswer
@@ -75,8 +77,8 @@ def test_committed_questions_file_parses():
     questions = load_known_answers(Settings(_env_file=None).paths.eval_questions)
     assert questions and all(items for items in questions.values())
     stars = questions["SNHU_STARS_2026"]
-    assert len(stars) == 37
-    assert {qa.kind for qa in stars} == {"report", "everyday", "claim"}
+    assert len(stars) == 139
+    assert {qa.kind for qa in stars} == {"report", "everyday", "claim", "short", "sloppy", "text"}
 
 
 def test_relevance_gap_uses_best_cosine_with_reranker(filled, store, fake_embedder, fake_reranker):
@@ -88,3 +90,16 @@ def test_relevance_gap_uses_best_cosine_with_reranker(filled, store, fake_embedd
 def test_sanity_check_on_empty_source_is_a_runtime_error(retriever):
     with pytest.raises(RuntimeError, match="No vectors"):
         sanity_check(retriever, "missing")
+
+
+def test_self_retrieval_probe_length(filled, monkeypatch):
+    probes = []
+    search = filled.search
+    monkeypatch.setattr(filled, "search", lambda q, **kw: probes.append(q) or search(q, **kw))
+    assert self_retrieval(filled, "r", words=2).sample_size == 3
+    assert all(len(p.split()) == 2 for p in probes)
+
+
+def test_search_speed_reports_seconds(filled):
+    speed = search_speed(filled, TEXTS)
+    assert 0 < speed.median <= speed.p95

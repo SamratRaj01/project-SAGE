@@ -82,6 +82,14 @@ class Chunk(BaseModel):
         return {"source": self.source, "chunk_index": self.chunk_index, **self.header.metadata()}
 
 
+def fact_id(chunk_id: str, index: int) -> str:
+    return f"{chunk_id}_fact_{index}"
+
+
+def passage_id(fact_id: str) -> str:
+    return fact_id.rsplit("_fact_", 1)[0]
+
+
 class SearchResult(BaseModel):
     id: str
     text: str
@@ -89,7 +97,7 @@ class SearchResult(BaseModel):
     chunk_index: int
     score: float  # cosine similarity to the query
     header: str | None = None
-    rerank_score: float | None = None
+    rerank_score: float | None = None  # the passage's or its best fact's, whichever is higher
     report_title: str | None = None
     report_date: dt.date | None = None
     pages: list[int] = []
@@ -110,13 +118,15 @@ class HealthResponse(BaseModel):
 class KnownAnswer(BaseModel):
     question: str
     answer: str
-    # report: the report's own wording; everyday: how people ask; claim: a draft-style statement
-    kind: Literal["report", "everyday", "claim"] = "report"
+    # report: the report's own wording; everyday: how people ask; claim: a draft-style statement;
+    # short: a few words; sloppy: typos and loose wording; text: the answer is prose
+    kind: Literal["report", "everyday", "claim", "short", "sloppy", "text"] = "report"
 
 
 class IngestResult(BaseModel):
     source: str
     num_chunks: int
+    num_facts: int
     skipped: bool
 
 

@@ -30,6 +30,9 @@ Newest first. Update at the end of each work session: what was done, what's next
 - [ ] Later: admin upload site. Every document must be marked (institution, title, date) and
   confirmed by a person before ingest; needs an access decision first (D-020)
 
+- [ ] Typos in searches: 75% in the top 5 against 99% for clean short ones (D-027)
+- [ ] Re-ingest on every machine after merging `feature/fact-entries` (passages aren't re-embedded)
+
 ## Blockers / waiting on
 
 - Sustainability team: approved source list + precedence rule, internal reports, sample past drafts,
@@ -39,6 +42,14 @@ Newest first. Update at the end of each work session: what was done, what's next
   Samrat, so Google doesn't use the content to improve its products)
 
 ## Log
+
+### 2026-12-15
+- Short searches missed ("employees", "96% online"). Form fields are now indexed on their own and lift
+  their passage (D-027, branch `feature/fact-entries`): 334 facts from STARS. Short searches in the top
+  5: 85% -> 99%; about 30 ms more per search. Same MiniLM reranker.
+- Eval: 102 new questions (short, sloppy, text; 139 in all) and `sustaincheck eval-compare`, which
+  sets vector only, reranker and facts side by side with snippets and timing.
+- `eval-claims`, one run: 25/25 wrong claims caught, 1/19 false alarms.
 
 ### 2026-12-14
 - `make dev` failed on Windows, and Windows checkouts all shared `~/.venvs/sustaincheck` (every

@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Sequence
 from pathlib import Path
 
 from sustaincheck.config import Settings
+from sustaincheck.ingestion.facts import build_facts
 from sustaincheck.ingestion.parser import cache_path_for, load_document
 from sustaincheck.ingestion.reports import load_reports
 from sustaincheck.interfaces import Chunker, Embedder, VectorStore
-from sustaincheck.schemas import IngestResult, ReportInfo
+from sustaincheck.schemas import Chunk, IngestResult, ReportInfo
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +32,7 @@ def ingest_report(
     chunker: Chunker,
     embedder: Embedder,
     store: VectorStore,
+    facts_store: VectorStore,
     force: bool | None = None,
 ) -> IngestResult:
     force = settings.ingestion.force_rebuild if force is None else force
@@ -40,15 +43,33 @@ def ingest_report(
     chunks = chunker.build_chunks(doc, report)
     logger.info("%d chunks", len(chunks))
 
-    # metadata too, not just ids: an edited reports.yaml or chunking change must re-embed
-    fresh = {c.id: (c.text, c.metadata()) for c in chunks}
-    if not force and store.get_records(source) == fresh:
-        logger.info("%s already embedded (%d chunks), skipping", source, len(chunks))
-        return IngestResult(source=source, num_chunks=len(chunks), skipped=True)
+    facts = build_facts(chunks)
+    # checked apart, so a change to the fact rules doesn't re-embed every passage
+    new_chunks = _sync(source, chunks, embedder, store, force)
+    new_facts = _sync(source, facts, embedder, facts_store, force)
+    return IngestResult(
+        source=source,
+        num_chunks=len(chunks),
+        num_facts=len(facts),
+        skipped=not (new_chunks or new_facts),
+    )
 
-    embeddings = embedder.embed_documents([c.search_text() for c in chunks], show_progress=True)
-    store.replace_source(chunks, embeddings)
-    return IngestResult(source=source, num_chunks=len(chunks), skipped=False)
+
+def _sync(
+    source: str, entries: Sequence[Chunk], embedder: Embedder, store: VectorStore, force: bool
+) -> bool:
+    """Embeds and stores the entries unless the store already has exactly these."""
+    # metadata too, not just ids: an edited reports.yaml or chunking change must re-embed
+    fresh = {c.id: (c.text, c.metadata()) for c in entries}
+    if not force and store.get_records(source) == fresh:
+        logger.info("%s already embedded (%d entries), skipping", source, len(entries))
+        return False
+    if not entries:
+        store.delete_source(source)
+        return True
+    embeddings = embedder.embed_documents([c.search_text() for c in entries], show_progress=True)
+    store.replace_source(entries, embeddings)
+    return True
 
 
 def ingest_reports(
@@ -57,11 +78,14 @@ def ingest_reports(
     chunker: Chunker,
     embedder: Embedder,
     store: VectorStore,
+    facts_store: VectorStore,
     force: bool | None = None,
 ) -> list[IngestResult]:
     reports = check_reports(pdf_paths, settings)
     return [
-        ingest_report(p, reports[source_name(p)], settings, chunker, embedder, store, force)
+        ingest_report(
+            p, reports[source_name(p)], settings, chunker, embedder, store, facts_store, force
+        )
         for p in pdf_paths
     ]
 

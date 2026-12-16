@@ -40,6 +40,14 @@ def build_store(settings: Settings) -> VectorStore:
     )
 
 
+def build_fact_store(settings: Settings) -> VectorStore:
+    return ChromaVectorStore(
+        path=settings.paths.vector_db_dir,
+        collection=f"{settings.vector_store.collection}_facts",
+        distance=settings.vector_store.distance,
+    )
+
+
 def build_reranker(settings: Settings) -> Reranker | None:
     cfg = settings.reranking
     if not cfg.enabled:
@@ -61,6 +69,8 @@ def build_retriever(
         top_k=settings.retrieval.top_k,
         reranker=reranker or build_reranker(settings),
         candidates=settings.reranking.candidates,
+        facts=build_fact_store(settings) if settings.facts.enabled else None,
+        fact_candidates=settings.facts.candidates,
     )
 
 

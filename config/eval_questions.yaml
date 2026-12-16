@@ -1,7 +1,7 @@
 # Known-answer questions for `sustaincheck eval`, grouped by source id (PDF stem).
 # A question counts as answered when `answer` appears verbatim in a retrieved chunk,
 # so use the value exactly as the report prints it. `kind`: report (default, the report's own
-# wording), everyday (how people ask) or claim (a draft-style statement).
+# wording), everyday (how people ask), claim (a draft-style statement), short, sloppy or text.
 
 SNHU_STARS_2026:
   - question: What overall STARS score did SNHU get?
@@ -59,3 +59,109 @@ SNHU_STARS_2026:
   - {question: "Southern New Hampshire University's Scope 2 emissions were 3,135 metric tons of CO2e.", answer: "3,135.57", kind: claim}
   - {question: "SNHU's yearly water use tops 4 billion.", answer: "4,151,402,773", kind: claim}
   - {question: "Most SNHU academic departments (83%) offer sustainability courses.", answer: "82.758", kind: claim}
+  # short: a few words, how people type into a search box. Where a value alone is ambiguous, the
+  # answer includes its label
+  - {question: "STARS score", answer: "53.98", kind: short}
+  - {question: "STARS rating", answer: "53.98", kind: short}
+  - {question: "submission date", answer: "Feb. 26, 2026", kind: short}
+  - {question: "student enrollment", answer: "249,831", kind: short}
+  - {question: "number of students", answer: "249,831", kind: short}
+  - {question: "employees", answer: "4,878", kind: short}
+  - {question: "staff count", answer: "4,878", kind: short}
+  - {question: "on-campus students", answer: "campus housing:\n0.56", kind: short}
+  - {question: "campus housing", answer: "campus housing:\n0.56", kind: short}
+  - {question: "online students", answer: "96.15", kind: short}
+  - {question: "distance education", answer: "96.15", kind: short}
+  - {question: "sustainability courses", answer: "82.758", kind: short}
+  - {question: "water use", answer: "4,151,402,773", kind: short}
+  - {question: "potable water", answer: "4,151,402,773", kind: short}
+  - {question: "water per person", answer: "16,298.6", kind: short}
+  - {question: "electricity", answer: "12,886.625", kind: short}
+  - {question: "electricity use", answer: "12,886.625", kind: short}
+  - {question: "energy use", answer: "27,252.345", kind: short}
+  - {question: "total energy", answer: "27,252.345", kind: short}
+  - {question: "renewable energy", answer: "0.2003864", kind: short}
+  - {question: "renewables", answer: "0.2003864", kind: short}
+  - {question: "renewable electricity", answer: "0.42377", kind: short}
+  - {question: "scope 1", answer: "2,670.08", kind: short}
+  - {question: "stationary combustion", answer: "2,670.08", kind: short}
+  - {question: "heating emissions", answer: "2,670.08", kind: short}
+  - {question: "scope 2", answer: "3,135.57", kind: short}
+  - {question: "electricity emissions", answer: "3,135.57", kind: short}
+  - {question: "12,886 MWh electricity", answer: "12,886.625", kind: short}
+  - {question: "250,000 students", answer: "249,831", kind: short}
+  - {question: "96% online", answer: "96.15", kind: short}
+  - {question: "83% of departments", answer: "82.758", kind: short}
+  - {question: "4 billion gallons water", answer: "4,151,402,773", kind: short}
+  - {question: "natural gas", answer: "14,143.72", kind: short}
+  - {question: "propane", answer: "Propane/LPG:\n196.0", kind: short}
+  - {question: "solar power generated", answer: "54.61", kind: short}
+  - {question: "solar panels", answer: "44.9 kWp", kind: short}
+  - {question: "fleet electric vehicles", answer: "electric vehicles:\n2.5", kind: short}
+  - {question: "number of vehicles", answer: "fleet:\n- 40.0", kind: short}
+  - {question: "waste to landfill", answer: "486.6257726", kind: short}
+  - {question: "recycling", answer: "69.908", kind: short}
+  - {question: "waste diversion rate", answer: "15.9958", kind: short}
+  - {question: "composting", answer: "0.3637623", kind: short}
+  - {question: "construction waste", answer: "57.794", kind: short}
+  - {question: "business travel emissions", answer: "3,251.11", kind: short}
+  - {question: "commuting emissions", answer: "6,946.02", kind: short}
+  - {question: "emissions reduction since 2019", answer: "61.0868", kind: short}
+  - {question: "baseline emissions", answer: "7,165.22", kind: short}
+  - {question: "emissions per person", answer: "10.9466", kind: short}
+  - {question: "living wage", answer: "Living wage:\n31.19", kind: short}
+  - {question: "maternity leave", answer: "maternity leave:\n- 12.0", kind: short}
+  - {question: "plant-based food", answer: "35.68", kind: short}
+  - {question: "cleaning products", answer: "90.5628", kind: short}
+  - {question: "office paper spend", answer: "2,282.08", kind: short}
+  - {question: "electronics spending", answer: "2,033,441.1", kind: short}
+  - {question: "graduation rate", answer: "completion rate:\n- 43.0", kind: short}
+  - {question: "green space", answer: "green space:\n310.0", kind: short}
+  - {question: "tree canopy", answer: "tree canopy:\n140.0", kind: short}
+  - {question: "students drive alone", answer: "32.8", kind: short}
+  - {question: "employees driving to work", answer: "78.57", kind: short}
+  - {question: "volunteer hours", answer: "12, 216", kind: short}
+  - {question: "research departments", answer: "52.3809", kind: short}
+  - {question: "graduate degrees sustainability", answer: "36.948", kind: short}
+  - {question: "61% cut in emissions", answer: "61.0868", kind: short}
+  - {question: "2.5% of fleet electric", answer: "electric vehicles:\n2.5", kind: short}
+  - {question: "environmental club", answer: "The Environmental Club, formally", kind: short}
+  - {question: "BLAZE", answer: "Black Leaders Aspiring", kind: short}
+  - {question: "emissions tool", answer: "SIMAP", kind: short}
+  - {question: "employee assistance", answer: "Employee Assistance Program", kind: short}
+  # sloppy: typos and loose wording. Never used to tune anything
+  - {question: "how mutch electricty does snhu use", answer: "12,886.625", kind: sloppy}
+  - {question: "watter usage", answer: "4,151,402,773", kind: sloppy}
+  - {question: "renewble energy percent", answer: "0.2003864", kind: sloppy}
+  - {question: "enrolment numbers", answer: "249,831", kind: sloppy}
+  - {question: "greenhouse gass from comuting", answer: "6,946.02", kind: sloppy}
+  - {question: "recyling total", answer: "69.908", kind: sloppy}
+  - {question: "maternaty leave weeks", answer: "maternity leave:\n- 12.0", kind: sloppy}
+  - {question: "stars raiting", answer: "53.98", kind: sloppy}
+  - {question: "snhu livng wage", answer: "Living wage:\n31.19", kind: sloppy}
+  - {question: "landfil waste tons", answer: "486.6257726", kind: sloppy}
+  - {question: "elecric vehicles in the fleet", answer: "electric vehicles:\n2.5", kind: sloppy}
+  - {question: "distence learning students", answer: "96.15", kind: sloppy}
+  - {question: "SNHU CARBON FOOTPRINT SCOPE 1", answer: "2,670.08", kind: sloppy}
+  - {question: "natral gas", answer: "14,143.72", kind: sloppy}
+  - {question: "plant based food %", answer: "35.68", kind: sloppy}
+  - {question: "flight emissions", answer: "3,251.11", kind: sloppy}
+  - {question: "whats our score", answer: "53.98", kind: sloppy}
+  - {question: "how big is campus sq ft", answer: "18,485,186", kind: sloppy}
+  - {question: "grad rate", answer: "completion rate:\n- 43.0", kind: sloppy}
+  - {question: "power bill usage mwh", answer: "12,886.625", kind: sloppy}
+  # text: the answer is prose, not a form field. Never used to tune anything
+  - {question: "Who leads sustainability reporting at SNHU?", answer: "Jesse Carswell, Sustainability Data Analyst", kind: text}
+  - {question: "Which tool does SNHU use for its greenhouse gas inventory?", answer: "SIMAP", kind: text}
+  - {question: "What does the Environmental Sustainability Council do?", answer: "The SNHU Environmental Sustainability Council (ESC) is an assembly", kind: text}
+  - {question: "When was the student environmental club founded?", answer: "was formed in 2008", kind: text}
+  - {question: "Where are SNHU's solar panels installed?", answer: "Parking Garage has solar array", kind: text}
+  - {question: "What is the BLAZE employee group?", answer: "Black Leaders Aspiring", kind: text}
+  - {question: "Does SNHU offer an employee assistance program?", answer: "Employee Assistance Program", kind: text}
+  - {question: "What did SNHU present at the 2024 AASHE conference?", answer: "Global Conference for Sustainability on Higher Education", kind: text}
+  - {question: "What is the general education program called?", answer: "The Commons", kind: text}
+  - {question: "Is there an MBA concentration in sustainability?", answer: "Sustainability and Environmental Compliance Concentration", kind: text}
+  - {question: "What does the BS in Environmental Science cover?", answer: "The BS in Environmental Science tackles", kind: text}
+  - {question: "SNHU has a master's in environmental leadership.", answer: "Environmental Leadership, Social Entrepreneurship, and Sustainability (MA)", kind: text}
+  - {question: "SNHU's environmental club meets every week.", answer: "They hold weekly meetings on campus", kind: text}
+  - {question: "How was the data for the STARS report collected?", answer: "Data was collected from multiple departments", kind: text}

@@ -6,7 +6,7 @@ from typing import Annotated
 
 import typer
 
-from sustaincheck.config import get_settings, without_reranking
+from sustaincheck.config import Settings, get_settings, without_facts, without_reranking
 from sustaincheck.interfaces import LLMError
 from sustaincheck.logging_setup import setup_logging
 from sustaincheck.schemas import ClaimVerdict
@@ -17,6 +17,9 @@ app = typer.Typer(
 
 NoRerank = Annotated[
     bool, typer.Option("--no-rerank", help="Search without the reranker for this run.")
+]
+NoFacts = Annotated[
+    bool, typer.Option("--no-facts", help="Search without the fact entries for this run.")
 ]
 
 
@@ -46,7 +49,12 @@ def ingest(
     ] = False,
 ) -> None:
     """Build the report library: parse -> chunk -> embed -> store."""
-    from sustaincheck.factory import build_chunker, build_embedder, build_store
+    from sustaincheck.factory import (
+        build_chunker,
+        build_embedder,
+        build_fact_store,
+        build_store,
+    )
     from sustaincheck.pipelines.build_library import (
         check_reports,
         discover_reports,
@@ -66,11 +74,17 @@ def ingest(
         build_chunker(settings),
         build_embedder(settings),
         build_store(settings),
+        build_fact_store(settings),
         force=force or None,
     )
     for r in results:
         status = "skipped (already embedded)" if r.skipped else "embedded"
-        typer.echo(f"{r.source}: {r.num_chunks} chunks, {status}")
+        typer.echo(f"{r.source}: {r.num_chunks} chunks, {r.num_facts} facts, {status}")
+
+
+def _search_settings(no_rerank: bool, no_facts: bool) -> Settings:
+    settings = without_reranking(get_settings()) if no_rerank else get_settings()
+    return without_facts(settings) if no_facts else settings
 
 
 @app.command()
@@ -80,11 +94,12 @@ def search(
     source: Annotated[str | None, typer.Option(help="Only search this report.")] = None,
     full: Annotated[bool, typer.Option("--full", help="Print whole chunks.")] = False,
     no_rerank: NoRerank = False,
+    no_facts: NoFacts = False,
 ) -> None:
     """Search the report library."""
     from sustaincheck.factory import build_retriever
 
-    settings = without_reranking(get_settings()) if no_rerank else get_settings()
+    settings = _search_settings(no_rerank, no_facts)
     results = build_retriever(settings).search(query, k=k, source=source)
     if not results:
         typer.echo("No results. Has the library been built? Run `sustaincheck ingest`.")
@@ -117,16 +132,19 @@ def evaluate(
         str | None, typer.Option(help="Report to check. Default: every report in the library.")
     ] = None,
     no_rerank: NoRerank = False,
+    no_facts: NoFacts = False,
 ) -> None:
     """Run retrieval checks: sanity, self-retrieval, relevance gap, known-answer questions."""
     from sustaincheck.evaluation import retrieval_checks as checks
     from sustaincheck.factory import build_retriever
 
-    settings = without_reranking(get_settings()) if no_rerank else get_settings()
+    settings = _search_settings(no_rerank, no_facts)
     rr = settings.reranking
     typer.echo(
         f"Reranking: on ({rr.model_name}, top {rr.candidates})" if rr.enabled else "Reranking: off"
     )
+    facts_on = rr.enabled and settings.facts.enabled
+    typer.echo(f"Facts: on (top {settings.facts.candidates})" if facts_on else "Facts: off")
     retriever = build_retriever(settings)
     questions = checks.load_known_answers(settings.paths.eval_questions)
     sources = [source] if source else retriever.store.list_sources()
@@ -165,6 +183,46 @@ def evaluate(
                 typer.echo(f"Known answers [{kind}] ({ka.total}): {hits}, MRR {ka.mrr:.2f}")
             for qa in by_kind["all"].misses:
                 typer.echo(f"  missed ({qa.kind}): {qa.question} [{qa.answer}]")
+
+
+@app.command(name="eval-compare")
+def compare() -> None:
+    """Compare vector-only, reranked and reranked + facts search, per kind of question."""
+    from sustaincheck.evaluation import retrieval_checks as checks
+    from sustaincheck.factory import build_retriever
+
+    on = get_settings()
+    setups = {
+        "vector only": build_retriever(_search_settings(no_rerank=True, no_facts=True)),
+        "+ reranker": build_retriever(_search_settings(no_rerank=False, no_facts=True)),
+        "+ facts": build_retriever(on),
+    }
+    for src, items in checks.load_known_answers(on.paths.eval_questions).items():
+        typer.echo(f"\n=== {src} ===\n{'':22}" + "".join(f"{name:>24}" for name in setups))
+        typer.echo(f"{'hit@1 / hit@5 / MRR':22}")
+        by_kind = [checks.known_answers_by_kind(r, src, items) for r in setups.values()]
+        for kind, first in by_kind[0].items():
+            cells = [
+                f"{b[kind].hit_at[1]:.0%} / {b[kind].hit_at[5]:.0%} / {b[kind].mrr:.2f}"
+                for b in by_kind
+            ]
+            typer.echo(f"{f'{kind} ({first.total})':22}" + "".join(f"{c:>24}" for c in cells))
+        for words in (6, 30):
+            snippets = [
+                checks.self_retrieval(r, src, sample_size=100, words=words) for r in setups.values()
+            ]
+            typer.echo(
+                f"{f'{words}-word snippets':22}"
+                + "".join(f"{f'{s.top1:.0%} / {s.top3:.0%} (top 3)':>24}" for s in snippets)
+            )
+        speeds = [checks.search_speed(r, [i.question for i in items]) for r in setups.values()]
+        typer.echo(
+            f"{'ms, median / p95':22}"
+            + "".join(f"{f'{s.median * 1000:.0f} / {s.p95 * 1000:.0f}':>24}" for s in speeds)
+        )
+        typer.echo("Missed with everything on:")
+        for qa in by_kind[-1]["all"].misses:
+            typer.echo(f"  ({qa.kind}) {qa.question} [{qa.answer!r}]")
 
 
 ExtractOnly = Annotated[

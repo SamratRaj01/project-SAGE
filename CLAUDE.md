@@ -37,8 +37,9 @@ make test      # unit tests: fake embedder + tokenizer, no model download, ~2s (
 make lint      # ruff (line length 100)
 make format
 sustaincheck ingest [PDF...] [--force]   # parse -> chunk -> embed -> store
-sustaincheck search "query" [-k N] [--source NAME] [--full] [--no-rerank]
-sustaincheck eval [--no-rerank]          # sanity, self-retrieval, relevance gap, known answers
+sustaincheck search "query" [-k N] [--source NAME] [--full] [--no-rerank] [--no-facts]
+sustaincheck eval [--no-rerank] [--no-facts]   # sanity, self-retrieval, relevance gap, known answers
+sustaincheck eval-compare                # vector only vs reranker vs facts, per question kind, with timing
 sustaincheck check FILE|- [--extract-only] [--json]   # claims + verdicts for a draft (Gemini)
 sustaincheck eval-claims [--extract-only]   # config/test_drafts.yaml: found claims and verdicts
 sustaincheck config                      # resolved settings
@@ -49,11 +50,12 @@ make web-test  # frontend tests (Vitest); also: npm --prefix frontend run lint /
 
 Run `make lint test` before calling a change done (plus `make web-test`, frontend lint and build
 when `frontend/` changed). After pipeline changes, also run `sustaincheck eval`. Baseline on
-SNHU_STARS_2026 (header + MiniLM rerank, D-018): 372 chunks, known answers hit@3 100% / MRR 0.92 on
-the 16 report-wording questions and 90% / 0.79 on the 21 everyday + claim questions
-(`config/eval_questions.yaml`, each with a `kind`; judge retrieval changes on these, per kind),
+SNHU_STARS_2026 (header + MiniLM rerank + facts, D-027): 372 chunks, 334 facts, known answers
+hit@5 / MRR: report 100% / 0.96, everyday 92% / 0.79, claim 100% / 0.85, short 99% / 0.88, sloppy
+75% / 0.49, text 100% / 0.88 (`config/eval_questions.yaml`, each with a `kind`; judge retrieval
+changes on these, per kind, and don't tune on sloppy or text),
 relevance gap ~0.51 (cosine, unchanged by the reranker), self-retrieval top-1 90% / top-3 95% (a
-sanity check). `eval --no-rerank` gives the vector-only numbers (D-017: 94% / 0.77 and 81% / 0.79).
+sanity check). `eval-compare` also gives the numbers without facts and without the reranker.
 Add questions there when a new report is ingested.
 
 No deprecated APIs, including ones only the type checker flags (e.g. `@asynccontextmanager` with
@@ -76,11 +78,13 @@ src/sustaincheck/
   ingestion/reports.py      config/reports.yaml -> ReportInfo per report (ingest stops if missing)
   ingestion/chunker.py      Docling HybridChunker, embedding-model tokens, heading-prefixed, packed,
                             PDF pages per chunk
+  ingestion/facts.py        "label: value" form fields -> one entry each, pointing to its passage (D-027)
   embeddings/embedder.py    SentenceTransformerEmbedder (Qwen3-Embedding-0.6B)
   store/chroma_store.py     Chroma persistent client, cosine; replace_source() per report
   reranking/cross_encoder.py  cross-encoder scores (query, header + body) pairs, 0-1 (D-018)
   retrieval/retriever.py    embed query -> top-k; with a reranker: vector top `candidates`,
-                            reranked, top-k (`reranking.enabled` switches it off)
+                            reranked with the top facts; a passage takes its best fact's score if higher
+                            (`reranking.enabled`, `facts.enabled` switch them off)
   pipelines/build_library.py  Pipeline 1 (reports -> library)
   claims/draft.py           clean a draft, find quotes and numbers in it, numbers no claim covers
   claims/extractor.py       ClaimExtractor: LLM lists claims, code drops any whose quote isn't there
@@ -126,7 +130,7 @@ Gotchas:
 - `check`, `/api/check` and `eval-claims` send text to Google (paid key) and cost money; `make test` never does.
   Unpublished drafts and internal reports need the Sustainability team's written permission first.
 - After changing a prompt or the checks in `verification/`, run `sustaincheck eval-claims` (~5 min).
-  Baseline (D-024): 44/44 claims, 25/25 wrong claims caught, 2/19 false alarms.
+  Baseline (D-027): 44/44 claims, 25/25 wrong claims caught, 1/19 false alarms.
 - STARS percentages are already percentages: `0.2003864` means 0.2%, not 20%. Never scale by 100.
 
 ## Planned next (don't build ahead of the user asking)

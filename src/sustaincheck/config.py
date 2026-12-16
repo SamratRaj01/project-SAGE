@@ -78,6 +78,11 @@ class RerankingConfig(BaseModel):
     batch_size: int = Field(16, gt=0)
 
 
+class FactsConfig(BaseModel):
+    enabled: bool = True
+    candidates: int = Field(10, gt=0)
+
+
 class InstitutionConfig(BaseModel):
     name: str = "Southern New Hampshire University"
     short_name: str = "SNHU"
@@ -126,6 +131,7 @@ class Settings(BaseSettings):
     vector_store: VectorStoreConfig = VectorStoreConfig()
     retrieval: RetrievalConfig = RetrievalConfig()
     reranking: RerankingConfig = RerankingConfig()
+    facts: FactsConfig = FactsConfig()
     institution: InstitutionConfig = InstitutionConfig()
     llm: LLMConfig = LLMConfig()
     checking: CheckingConfig = CheckingConfig()
@@ -157,3 +163,8 @@ def get_settings() -> Settings:
 def without_reranking(settings: Settings) -> Settings:
     off = settings.reranking.model_copy(update={"enabled": False})
     return settings.model_copy(update={"reranking": off})
+
+
+def without_facts(settings: Settings) -> Settings:
+    off = settings.facts.model_copy(update={"enabled": False})
+    return settings.model_copy(update={"facts": off})

@@ -61,25 +61,31 @@ class ChromaVectorStore:
         source = sources.pop()
 
         # delete first so a shorter re-chunk leaves no stale chunks
-        existing = self.get_ids(source)
-        if existing:
-            logger.info("Removing %d old chunks for %s", len(existing), source)
-            self._collection.delete(ids=existing)
-
+        self.delete_source(source)
         self._collection.upsert(
             ids=[c.id for c in chunks],
             embeddings=np.asarray(embeddings).tolist(),
             documents=[c.text for c in chunks],
             metadatas=[c.metadata() for c in chunks],
         )
-        logger.info("Stored %d chunks for %s", len(chunks), source)
+        logger.info("Stored %d entries for %s", len(chunks), source)
+
+    def delete_source(self, source: str) -> None:
+        if existing := self.get_ids(source):
+            logger.info("Removing %d old entries for %s", len(existing), source)
+            self._collection.delete(ids=existing)
 
     def query(
-        self, embedding: np.ndarray, k: int = 5, source: str | None = None
+        self,
+        embedding: np.ndarray,
+        k: int = 5,
+        source: str | None = None,
+        ids: list[str] | None = None,
     ) -> list[SearchResult]:
         res = self._collection.query(
             query_embeddings=[np.asarray(embedding).tolist()],
             n_results=k,
+            ids=ids,
             where={"source": source} if source else None,
             include=["documents", "metadatas", "distances"],
         )

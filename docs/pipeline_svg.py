@@ -48,7 +48,7 @@ def section(x, y, s):
 
 # header + legend
 text(40, 44, "SustainCheck · pipeline overview", 20, "700")
-text(40, 64, "Status as of Dec 10 2026. Planned stages are dashed and marked *.", 12, fill=MUTED)
+text(40, 64, "Status as of Dec 15 2026. Planned stages are dashed and marked *.", 12, fill=MUTED)
 
 lx, ly = 790, 108
 section(lx, ly, "LEGEND")
@@ -90,12 +90,20 @@ out.append(
 text(450, fy + 52, "REPORT LIBRARY", 12, "700", MUTED, "middle")
 text(450, fy + 70, "shared by both pipelines", 11, fill=MUTED, anchor="middle")
 iy = fy + 22
-box(COLS[1], iy, BW, BH, ["Facts table*", "metric · unit · period"], planned=True)
+box(COLS[1], iy, BW, BH, ["Fact vectors", "label: value lines", "Chroma · cosine"])
 box(COLS[3], iy, BW, BH, ["Chunk vectors", "Chroma · cosine", "data/vector_db"])
 path([(COLS[3] + 70, ay + BH), (COLS[3] + 70, iy - 4)])
 text(COLS[3] + 78, ay + BH + 30, "vectors + metadata", 11, fill=MUTED)
-path([(COLS[1] + 70, ay + BH), (COLS[1] + 70, iy - 4)], planned=True)
-text(COLS[1] + 78, ay + BH + 30, "facts*", 11, fill=MUTED)
+path(
+    [
+        (COLS[3], ay + BH - 8),
+        (COLS[3] - 14, ay + BH - 8),
+        (COLS[3] - 14, iy - 10),
+        (COLS[1] + 70, iy - 10),
+        (COLS[1] + 70, iy - 4),
+    ]
+)
+text(COLS[1] + 78, fy - 8, "facts found in chunks", 11, fill=MUTED)
 # report identity goes into every chunk's header
 box(COLS[0], iy, BW, BH, ["Report info", "config/reports.yaml", "name · title · date"])
 path(
@@ -120,7 +128,7 @@ box(
     ["Extract claims", "Gemini Flash-Lite", "strict JSON"],
     llm=True,
 )
-box(COLS[3], by, BW, BH, ["Find evidence", "vector · MiniLM rerank", "facts*"])
+box(COLS[3], by, BW, BH, ["Find evidence", "passages + facts", "MiniLM rerank"])
 box(
     COLS[4],
     by,
@@ -142,9 +150,8 @@ text(ex + 28, by - 32, "query vector ↑", 11, fill=MUTED)
 text(ex + 28, by - 16, "top-k chunks ↓", 11, fill=MUTED)
 path(
     [(COLS[1] + 70, iy + BH), (COLS[1] + 70, 362), (ex - 50, 362), (ex - 50, by - 4)],
-    planned=True,
 )
-text(COLS[1] + 78, 356, "number / date lookup*", 11, fill=MUTED)
+text(COLS[1] + 78, 356, "top-k facts", 11, fill=MUTED)
 
 # 3 · serve
 cy = 540
@@ -175,9 +182,7 @@ path([(COLS[3] + 70, chip_y), (COLS[3] + 70, by + BH + 4)])
 text(COLS[3] + 78, by + BH + 30, "retriever.search()", 11, fill=MUTED)
 
 gy = 500
-path(
-    [(COLS[2] + 70, chip_y), (COLS[2] + 70, gy), (COLS[0] + 70, gy), (COLS[0] + 70, by + BH + 4)]
-)
+path([(COLS[2] + 70, chip_y), (COLS[2] + 70, gy), (COLS[0] + 70, gy), (COLS[0] + 70, by + BH + 4)])
 text(COLS[0] + 78, gy - 6, "draft text", 11, fill=MUTED)
 
 rx_ = COLS[6] + 70

@@ -6,7 +6,7 @@
 </defs>
 <rect width="1240" height="660" rx="12" fill="#ffffff"/>
 <text x="40" y="44" font-size="20" font-weight="700" fill="#1f2328" text-anchor="start">SustainCheck · pipeline overview</text>
-<text x="40" y="64" font-size="12" font-weight="normal" fill="#59636e" text-anchor="start">Status as of Dec 10 2026. Planned stages are dashed and marked *.</text>
+<text x="40" y="64" font-size="12" font-weight="normal" fill="#59636e" text-anchor="start">Status as of Dec 15 2026. Planned stages are dashed and marked *.</text>
 <text x="790" y="108" font-size="12" font-weight="700" fill="#59636e" text-anchor="start">LEGEND</text>
 <rect x="790" y="122" width="44" height="22" rx="5" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
 <text x="812.0" y="137.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle"></text>
@@ -43,17 +43,18 @@
 <rect x="190" y="222" width="520" height="112" rx="12" fill="none" stroke="#8c959f" stroke-width="1"/>
 <text x="450" y="274" font-size="12" font-weight="700" fill="#59636e" text-anchor="middle">REPORT LIBRARY</text>
 <text x="450" y="292" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">shared by both pipelines</text>
-<rect x="210" y="244" width="140" height="70" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="280.0" y="275.0" font-size="13" font-weight="600" fill="#59636e" text-anchor="middle">Facts table*</text>
-<text x="280.0" y="291.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">metric · unit · period</text>
+<rect x="210" y="244" width="140" height="70" rx="8" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
+<text x="280.0" y="267.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Fact vectors</text>
+<text x="280.0" y="283.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">label: value lines</text>
+<text x="280.0" y="299.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">Chroma · cosine</text>
 <rect x="550" y="244" width="140" height="70" rx="8" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
 <text x="620.0" y="267.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Chunk vectors</text>
 <text x="620.0" y="283.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">Chroma · cosine</text>
 <text x="620.0" y="299.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">data/vector_db</text>
 <path d="M620 170 L620 240" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
 <text x="628" y="200" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">vectors + metadata</text>
-<path d="M280 170 L280 240" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ghost)"/>
-<text x="288" y="200" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">facts*</text>
+<path d="M550 162 L536 162 L536 234 L280 234 L280 240" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="288" y="214" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">facts found in chunks</text>
 <rect x="40" y="244" width="140" height="70" rx="8" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
 <text x="110.0" y="267.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Report info</text>
 <text x="110.0" y="283.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">config/reports.yaml</text>
@@ -73,8 +74,8 @@
 <text x="450.0" y="455.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">strict JSON</text>
 <rect x="550" y="400" width="140" height="70" rx="8" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
 <text x="620.0" y="423.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Find evidence</text>
-<text x="620.0" y="439.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">vector · MiniLM rerank</text>
-<text x="620.0" y="455.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">facts*</text>
+<text x="620.0" y="439.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">passages + facts</text>
+<text x="620.0" y="455.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">MiniLM rerank</text>
 <rect x="720" y="400" width="140" height="70" rx="8" fill="#fff4d6" stroke="#1f2328" stroke-width="1.5"/>
 <text x="790.0" y="423.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Judge claim</text>
 <text x="790.0" y="439.0" font-size="11" font-weight="normal" fill="#59636e" text-anchor="middle">Gemini · one call</text>
@@ -97,8 +98,8 @@
 <path d="M640 314 L640 396" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
 <text x="648" y="368" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">query vector ↑</text>
 <text x="648" y="384" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">top-k chunks ↓</text>
-<path d="M280 314 L280 362 L570 362 L570 396" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ghost)"/>
-<text x="288" y="356" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">number / date lookup*</text>
+<path d="M280 314 L280 362 L570 362 L570 396" fill="none" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="288" y="356" font-size="11" font-weight="normal" fill="#59636e" text-anchor="start">top-k facts</text>
 <text x="40" y="528" font-size="12" font-weight="700" fill="#59636e" text-anchor="start">3 · SERVE  ·  long-running, model loaded once</text>
 <rect x="40" y="540" width="140" height="70" rx="8" fill="#f6f8fa" stroke="#1f2328" stroke-width="1.5"/>
 <text x="110.0" y="563.0" font-size="13" font-weight="600" fill="#1f2328" text-anchor="middle">Web UI</text>

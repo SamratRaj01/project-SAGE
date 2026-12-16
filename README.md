@@ -6,8 +6,8 @@ Conventions for contributors and Claude Code: `CLAUDE.md`.
 
 **Current status: working prototype.** Reports are parsed, chunked, embedded and searchable. Paste a
 draft into the React frontend (`frontend/`) and each claim gets a verdict, its source and, if it
-needs a fix, suggested wording. Checking needs a Gemini key in `.env`; searching doesn't. Nothing is
-optimised yet: no facts table and no hybrid search.
+needs a fix, suggested wording. Checking needs a Gemini key in `.env`; searching doesn't. No hybrid
+search yet.
 
 ![SustainCheck pipeline overview](docs/pipeline.svg)
 
@@ -48,6 +48,7 @@ sustaincheck ingest data/raw/X.pdf --force   # re-parse and re-embed one report
 sustaincheck search "What STARS rating did SNHU receive?" -k 5
 sustaincheck eval                            # retrieval checks, incl. known-answer questions
 sustaincheck check draft.txt                 # check a draft's claims (needs a Gemini key in .env)
+sustaincheck eval-compare                    # search with and without reranker and facts
 sustaincheck eval-claims                     # score the check on config/test_drafts.yaml
 sustaincheck config                          # print the resolved settings
 sustaincheck serve                           # web API on http://127.0.0.1:8000 (or `make serve`)
@@ -114,6 +115,7 @@ src/sustaincheck/
   ingestion/chunker.py        Docling doc -> structure-aware chunks (HybridChunker)
   embeddings/embedder.py      text -> vectors (handles Qwen3 query prompt)
   store/chroma_store.py       persist + search vectors
+  ingestion/facts.py          form fields as their own search entries
   retrieval/retriever.py      query -> top-k chunks
   claims/, llm/, verification/  draft -> claims, the LLM client, claim + passages -> verdict
   pipelines/build_library.py  Pipeline 1: reports -> library

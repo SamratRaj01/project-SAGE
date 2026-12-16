@@ -37,6 +37,10 @@ reranking:                # cross-encoder over the vector top `candidates`, see 
   device: null            # null = auto (cuda > mps > cpu)
   batch_size: 16
 
+facts:                    # "label: value" lines indexed on their own, see D-027
+  enabled: true           # false = search passages only. Only used with reranking on
+  candidates: 10          # facts reranked next to the passages
+
 institution:              # who "we" and "our" mean in a draft
   name: Southern New Hampshire University
   short_name: SNHU
