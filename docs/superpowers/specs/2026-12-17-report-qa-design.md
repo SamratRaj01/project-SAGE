@@ -67,7 +67,8 @@ question -> retriever.search(question)          (top_k passages, reranker + fact
     question and passages are data.
   - Number check as the verifier's rewrite check: each number in the answer must agree
     (`numbers_agree`, `verification.number_tolerance`) with a number in some cited quote; a year
-    equal to a cited report's year is allowed. `found: true` with no citations is rejected.
+    equal to a cited report's year is allowed, and so is a number the question itself contains
+    ("Is the score above 50?"). `found: true` with no citations is rejected.
   - After `found: false`: "The reports don't say." After two rejected answers: "This couldn't be
     answered from the reports with a quote that checks out." Both have `found: false`.
 - Shared with the verifier (moved, not copied): the percent-sign rewrite, the energy-unit check
