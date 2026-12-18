@@ -195,6 +195,49 @@ class CheckRequest(BaseModel):
     text: str = Field(max_length=100_000)
 
 
+class Answer(BaseModel):
+    """What the app returns for a question. Removing, renaming or redefining a field raises
+    schema_version."""
+
+    schema_version: Literal["1.0"] = "1.0"
+    question: str
+    model: str
+    answered_at: dt.datetime
+    found: bool
+    text: str
+    evidence: list[Evidence] = []
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.found != bool(self.evidence):
+            raise ValueError("an answer has evidence exactly when it was found")
+        return self
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=1000)
+
+    @model_validator(mode="after")
+    def _not_blank(self) -> Self:
+        if not self.question.strip():
+            raise ValueError("the question is empty")
+        return self
+
+
+class Citation(BaseModel):
+    passage: str
+    quote: str
+
+
+class AnswerDraft(BaseModel):
+    """What the LLM returns for a question. Free to change with the prompt; fields are in the
+    order it should reason."""
+
+    citations: list[Citation]
+    answer: str
+    found: bool
+
+
 class ExtractedClaim(BaseModel):
     """What the LLM returns for one claim. Free to change with the prompt."""
 
