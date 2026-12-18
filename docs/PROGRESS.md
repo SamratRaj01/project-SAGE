@@ -51,6 +51,8 @@ Newest first. Update at the end of each work session: what was done, what's next
   questions declined, 2 withheld. `eval-claims` unchanged after sharing the verifier's helpers.
 - The browser view of the new tab was not looked at (no browser connected); the API was checked end
   to end through the Vite proxy.
+- Claim check (D-030): a claim with the wrong number now comes back "needs a fix" instead of "no
+  source found"; watts and kW are flagged as not energy. eval-claims: 46/46, 27/27 caught, 1/19.
 - Sources open to their passage (D-029): click a source on a claim card or an answer to read the
   whole passage, quote highlighted. The passage travels with the source; no extra calls.
 

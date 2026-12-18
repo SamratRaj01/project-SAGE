@@ -25,6 +25,14 @@ def test_other_energy_unit():
     assert other_energy_unit("12,886 MWh") is None
 
 
+def test_power_units_are_not_energy():
+    assert other_energy_unit("electricity usage is 10 watt") == "watt"
+    assert other_energy_unit("a cogen that generates ~ 60 kW") == "kW"
+    assert other_energy_unit("2 megawatts of solar") == "megawatts"
+    assert other_energy_unit("12,886 megawatt-hours") is None
+    assert other_energy_unit("12,886 kilowatt hours") is None
+
+
 def test_find_evidence_returns_the_passage_text_span():
     e = find_evidence({"p1": PASSAGE}, "p1", "Total: 12,886.625")
     assert e is not None

@@ -198,3 +198,10 @@
   draft: "We buy 100% recycled office paper."
   claims:
     - {quote: "We buy 100% recycled office paper", type: number, verdict: needs_a_fix}
+
+- id: two_wrong_in_one_sentence   # total water withdrawal 4,151,402,773; electricity 12,886.625 MWh
+  draft: >-
+    total water usage is 20 and the electricity usage is 10 watt
+  claims:
+    - {quote: "total water usage is 20", type: number, verdict: needs_a_fix, reason: incorrect}
+    - {quote: "the electricity usage is 10 watt", type: number, verdict: needs_a_fix, reason: incorrect}

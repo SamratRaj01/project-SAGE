@@ -434,3 +434,24 @@ in `find_evidence`. The shared `EvidenceItem` caption is a button that opens it,
 positions, so after a re-ingest an old id can point at another passage.
 **Consequences:** ~1-2 KB more per source in API and `--json` output. No LLM change: the passage is
 added after the model replies. Spec: `docs/superpowers/specs/2026-12-17-source-passages-design.md`.
+
+### D-030 · Claim check: a wrong value is a fix, not "no source"; watts are not energy · 2026-12-17
+**Context:** "total water usage is 20 and the electricity usage is 10 watt" flipped between
+`no_source_found` and `needs_a_fix` from run to run, on its own or with the other claim. Search
+found the right passages every time ("Total water withdrawal: 4,151,402,773", "Total electricity
+consumption: 12,886.625"). Gemini's reasons showed the cause: "No passage measures total water usage
+as 20", i.e. it read `no_source_found` as "no passage gives this number".
+**Decision:** the verifier prompt (D-024) now says a passage measuring the same thing in other words
+covers a claim even if the number or unit differs; `no_source_found` means no passage reports the
+measure at all, whatever its value, or the claim names a year the passages don't cover; watts and
+kilowatts are power, not energy. `other_energy_unit` also flags watt, kW, MW (not "megawatt-hour"),
+so a `holds_up` in watts needs the unit in the quote. The sentence is a test draft.
+**Alternatives:** lower the temperature (hides the misreading, and Gemini 3 is meant to run at its
+default); send more passages (the right one was already in the top 5).
+**Evidence:** the water claim alone, 7 probes before: 0 found, after: 5/5 `needs_a_fix`.
+`eval-claims` (46 claims, 2 new) before: 46/46 found, 27/27 caught, 1/19 false alarms, same verdict
+45/46; after (2 runs): 27/27 and 27/27 caught, 1/19 false alarms, same verdict 44/46 and 45/46.
+**Consequences:** "SNHU earned a STARS Silver rating in 2020" is still `needs_a_fix` in some runs
+(the report only covers 2026); "SNHU burned no coal" misses as before. Single runs vary by 1-2
+verdicts, so judge prompt changes on more than one run. Rewrites can add a unit the report doesn't
+print ("4,151,402,773 gallons"); units in rewrites are not checked.

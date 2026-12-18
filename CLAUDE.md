@@ -137,7 +137,7 @@ Gotchas:
 - `check`, `/api/check`, `ask`, `/api/ask`, `eval-claims` and `eval-answers` send text to Google (paid key) and cost money; `make test` never does.
   Unpublished drafts and internal reports need the Sustainability team's written permission first.
 - After changing a prompt or the checks in `verification/`, run `sustaincheck eval-claims` (~5 min).
-  Baseline (D-027): 44/44 claims, 25/25 wrong claims caught, 1/19 false alarms.
+  Baseline (D-030): 46/46 claims, 27/27 wrong claims caught, 1/19 false alarms.
 - After changing the answer prompt or `qa/`, run `sustaincheck eval-answers` (~150 calls). Baseline
   (D-028): 119/139 known answers cited, 10/10 unanswerable declined, 2 withheld.
 - STARS percentages are already percentages: `0.2003864` means 0.2%, not 20%. Never scale by 100.

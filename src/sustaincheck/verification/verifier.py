@@ -21,8 +21,11 @@ verdict:
 - needs_a_fix: a passage covers the same fact but the claim gets it wrong. Set reason:
   rounded_up (the number is inflated), overstated (a goal or plan told as done, or a wider claim
   than the report makes), outdated (a newer passage has a different value), incorrect (anything
-  else that contradicts the report).
-- no_source_found: no passage covers this fact. A passage on a related topic is not enough.
+  else that contradicts the report). A passage that measures the same thing in other words
+  ("total water usage" and "Total water withdrawal") covers it, even if its number or unit differs.
+- no_source_found: no passage reports this measure at all, whatever its value. A passage giving a
+  different value is needs_a_fix, not this. A passage on a related topic is not enough, nor is
+  one from another year when the claim names a year the passages don't cover.
 
 Rules:
 - passage: the id of the passage you rely on. quote: its exact words, copied, including the label
@@ -30,7 +33,8 @@ Rules:
 - numbers: pair each number in the claim with the number in your quote that measures the same thing,
   as printed. Leave out a number that has no match.
 - A value like 0.2% is less than one percent, never 20%.
-- STARS reports give energy in MWh. A claim with the wrong unit is incorrect.
+- STARS reports give energy in MWh. Watts and kilowatts measure power, not energy used, so an
+  energy claim in watts is incorrect. A claim with the wrong unit is incorrect.
 - You don't know when the draft was written, so don't reject a claim over words like "last year".
 - rewrite: only for needs_a_fix. Correct the draft's wording, changing as little as possible, with
   numbers from your quote only, rounded for a general reader. Otherwise null.

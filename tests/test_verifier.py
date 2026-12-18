@@ -175,3 +175,13 @@ def test_energy_unit_must_be_the_reports():
     wrong, llm = _verify(answer, answer, claim=_claim("SNHU used 12,886 kWh"), retriever=stub)
     assert ok.verdict == "holds_up" and wrong.verdict == "no_source_found"
     assert "kWh" in llm.prompts[1]
+
+
+def test_power_unit_is_not_energy():
+    passage = _passage(0, "Total electricity consumption:\n12,886.625")
+    answer = _answer(passage="p1", quote=passage.text, numbers=[])
+    answer["numbers"] = [{"claim": "12,886", "report": "12,886.625"}]
+    claim = _claim("SNHU electricity usage is 12,886 watts")
+    result, llm = _verify(answer, answer, claim=claim, retriever=StubRetriever([passage]))
+    assert result.verdict == "no_source_found"
+    assert "watts" in llm.prompts[1]

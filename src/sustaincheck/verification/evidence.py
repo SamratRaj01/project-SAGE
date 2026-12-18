@@ -8,8 +8,10 @@ from sustaincheck.schemas import Evidence, SearchResult
 # STARS prints "Percentage of X:\n0.42" for 0.42%, which the LLM reads as 42%
 _PERCENT_FIELD = re.compile(r"(\bpercentage\b[^:]{1,200}:\s*\d[\d,]*(?:\.\d+)?)(?![\d.,%])", re.I)
 
-# STARS gives energy in MWh but rarely prints the unit next to the number
-_OTHER_ENERGY_UNIT = re.compile(r"\b(kWh|GWh|MMBtu|Btu|therms?)\b", re.I)
+# STARS gives energy in MWh but rarely prints the unit next to the number; watts measure power
+_OTHER_ENERGY_UNIT = re.compile(
+    r"\b(kWh|GWh|MMBtu|Btu|therms?|kW|MW|(?:kilo|mega)?watts?(?![- ]hours?))\b", re.I
+)
 
 
 def with_percent_signs(text: str) -> str:
