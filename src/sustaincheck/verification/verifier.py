@@ -1,23 +1,16 @@
 from __future__ import annotations
 
 import logging
-import re
 
-from sustaincheck.claims.draft import find_quote
 from sustaincheck.config import InstitutionConfig
 from sustaincheck.interfaces import LLMClient
 from sustaincheck.llm.prompting import data_block
 from sustaincheck.retrieval.retriever import Retriever
-from sustaincheck.schemas import Claim, ClaimVerdict, Evidence, SearchResult, VerdictDraft
+from sustaincheck.schemas import Claim, ClaimVerdict, Evidence, VerdictDraft
+from sustaincheck.verification.evidence import find_evidence, other_energy_unit, with_percent_signs
 from sustaincheck.verification.numbers import find_quantities, numbers_agree
 
 logger = logging.getLogger(__name__)
-
-# STARS prints "Percentage of X:\n0.42" for 0.42%, which the LLM reads as 42%
-_PERCENT_FIELD = re.compile(r"(\bpercentage\b[^:]{1,200}:\s*\d[\d,]*(?:\.\d+)?)(?![\d.,%])", re.I)
-
-# STARS gives energy in MWh but rarely prints the unit next to the number
-_OTHER_ENERGY_UNIT = re.compile(r"\b(kWh|GWh|MMBtu|Btu|therms?)\b", re.I)
 
 SYSTEM = """\
 You check one sustainability claim by {name} ({short_name}) against passages from approved reports.
@@ -64,7 +57,7 @@ class ClaimVerifier:
         if not passages:
             raise ValueError("The report library is empty. Run `sustaincheck ingest` first.")
         listed = "\n\n".join(
-            f"[{pid}] {p.header}\n{_with_percent_signs(p.text)}" for pid, p in passages.items()
+            f"[{pid}] {p.header}\n{with_percent_signs(p.text)}" for pid, p in passages.items()
         )
         prompt = "\n\n".join(
             [
@@ -81,7 +74,7 @@ class ClaimVerifier:
             )
             if draft.verdict == "no_source_found":
                 return without_rewrite or ClaimVerdict(verdict="no_source_found")
-            evidence = self._evidence(draft, passages)
+            evidence = find_evidence(passages, draft.passage, draft.quote)
             problem = self._problem(claim, draft, evidence)
             if evidence and not problem:
                 result = ClaimVerdict(
@@ -103,35 +96,15 @@ class ClaimVerifier:
             explanation="The answer could not be verified against the report.",
         )
 
-    def _evidence(self, draft: VerdictDraft, passages: dict[str, SearchResult]) -> Evidence | None:
-        passage = passages.get(draft.passage or "")
-        quote = draft.quote or ""
-        span = None
-        if passage:
-            # second try without the percent signs added for the LLM
-            span = find_quote(passage.text, quote) or find_quote(
-                passage.text, re.sub(r"(?<=\d)%", "", quote)
-            )
-        if passage is None or span is None:
-            return None
-        return Evidence(
-            chunk_id=passage.id,
-            source=passage.source,
-            report_title=passage.report_title or passage.source,
-            report_date=passage.report_date,
-            pages=passage.pages,
-            quote=passage.text[slice(*span)],
-        )
-
     def _problem(self, claim: Claim, draft: VerdictDraft, evidence: Evidence | None) -> str | None:
         if evidence is None:
             return "the quote is not in the passage you named. Copy it exactly."
         if draft.verdict == "needs_a_fix":
             return None if draft.reason else "needs_a_fix must have a reason."
 
-        unit = _OTHER_ENERGY_UNIT.search(claim.text)
-        if unit and unit.group().lower() not in evidence.quote.lower():
-            return f"the claim is in {unit.group()}, but the report gives energy in MWh."
+        unit = other_energy_unit(claim.text)
+        if unit and unit.lower() not in evidence.quote.lower():
+            return f"the claim is in {unit}, but the report gives energy in MWh."
 
         in_quote = {q.value: q for q in find_quantities(evidence.quote)}
         paired = {
@@ -164,7 +137,3 @@ class ClaimVerifier:
             if not any(numbers_agree(number, r, self.tolerance) for r in in_quote):
                 return f"the rewrite has {number.text}, which is not in your quote."
         return None
-
-
-def _with_percent_signs(text: str) -> str:
-    return _PERCENT_FIELD.sub(r"\1%", text)
