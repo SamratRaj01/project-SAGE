@@ -1,5 +1,5 @@
-import type { Evidence } from '../../api/types'
-import styles from './ClaimCard.module.css'
+import type { Evidence } from '../api/types'
+import styles from './EvidenceItem.module.css'
 
 function formatDate(iso: string): string {
   // a bare date parses as UTC, which is the day before in New Hampshire

@@ -1,0 +1,15 @@
+.evidence {
+  margin: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.evidence figcaption {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.evidence q {
+  white-space: pre-wrap;
+}

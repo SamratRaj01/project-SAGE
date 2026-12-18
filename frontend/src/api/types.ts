@@ -68,3 +68,13 @@ export interface CheckResult {
   claims: Claim[]
   not_checked: TextSpan[]
 }
+
+export interface Answer {
+  schema_version: string
+  question: string
+  model: string
+  answered_at: string
+  found: boolean
+  text: string
+  evidence: Evidence[]
+}

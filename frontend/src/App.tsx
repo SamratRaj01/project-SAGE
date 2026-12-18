@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import styles from './App.module.css'
+import { AskPage } from './features/ask/AskPage'
 import { CheckPage } from './features/check/CheckPage'
 import { SearchPage } from './features/search/SearchPage'
 
 const SCREENS = [
   { id: 'check', label: 'Check a draft', Page: CheckPage },
   { id: 'search', label: 'Search reports', Page: SearchPage },
+  { id: 'ask', label: 'Ask the reports', Page: AskPage },
 ]
 
 export default function App() {

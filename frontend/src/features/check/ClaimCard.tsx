@@ -1,6 +1,6 @@
 import type { Claim } from '../../api/types'
 import styles from './ClaimCard.module.css'
-import { EvidenceItem } from './EvidenceItem'
+import { EvidenceItem } from '../../components/EvidenceItem'
 import { REASON_LABELS, VERDICT_LABELS } from './verdicts'
 
 export function ClaimCard({ claim }: { claim: Claim }) {
