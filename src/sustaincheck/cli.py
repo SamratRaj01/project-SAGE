@@ -9,7 +9,7 @@ import typer
 from sustaincheck.config import Settings, get_settings, without_facts, without_reranking
 from sustaincheck.interfaces import LLMError
 from sustaincheck.logging_setup import setup_logging
-from sustaincheck.schemas import ClaimVerdict, Evidence
+from sustaincheck.schemas import Answer, ClaimVerdict, Evidence, KnownAnswer
 
 app = typer.Typer(
     help="SustainCheck: build the report library and search it.", no_args_is_help=True
@@ -309,6 +309,50 @@ def ask(
     typer.echo(answer.text)
     for e in answer.evidence:
         _print_evidence(e, "")
+
+
+@app.command(name="eval-answers")
+def evaluate_answers(
+    kinds: Annotated[
+        list[str] | None,
+        typer.Option("--kind", help="Kind of question to ask (repeatable). Default: all."),
+    ] = None,
+    source: Annotated[str | None, typer.Option(help="Report to ask about. Default: all.")] = None,
+) -> None:
+    """Ask the known-answer and unanswerable questions and score the answers (paid)."""
+    from sustaincheck.evaluation import answer_checks as checks
+    from sustaincheck.evaluation.retrieval_checks import load_known_answers
+    from sustaincheck.factory import build_answerer
+
+    settings = get_settings()
+    known = load_known_answers(settings.paths.eval_questions)
+    unanswerable = checks.load_unanswerable(settings.paths.eval_unanswerable)
+    sources = [source] if source else sorted(known.keys() | unanswerable.keys())
+    try:
+        answerer = build_answerer(settings)
+        scores: list[checks.AnswerScore] = []
+        by_kind: dict[str, list[tuple[KnownAnswer, Answer]]] = {}
+        for qa in (qa for src in sources for qa in known.get(src, [])):
+            if not kinds or qa.kind in kinds:
+                by_kind.setdefault(qa.kind, []).append((qa, answerer.answer(qa.question)))
+        scores += [checks.score_known(kind, cases) for kind, cases in by_kind.items()]
+        if not kinds or "unanswerable" in kinds:
+            questions = [q for src in sources for q in unanswerable.get(src, [])]
+            scores.append(checks.score_unanswerable([(q, answerer.answer(q)) for q in questions]))
+    except (ValueError, LLMError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+
+    for s in scores:
+        if s.kind == "unanswerable":
+            typer.echo(f"{s.kind}: declined {s.total - s.answered}/{s.total}")
+        else:
+            typer.echo(f"{s.kind}: answered {s.answered}/{s.total}, cited {s.cited}/{s.total}")
+    for s in scores:
+        for question, answer in s.misses:
+            typer.echo(f"\n[{s.kind}] {question}\n   {answer.text}")
+            for e in answer.evidence:
+                _print_evidence(e, "   ")
 
 
 @app.command(name="eval-claims")

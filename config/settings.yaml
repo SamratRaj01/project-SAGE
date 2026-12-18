@@ -8,6 +8,7 @@ paths:
   eval_questions: config/eval_questions.yaml   # known-answer questions for `eval`
   reports: config/reports.yaml                 # institution, title, date per report (chunk headers)
   test_drafts: config/test_drafts.yaml         # drafts with expected claims for `eval-claims`
+  eval_unanswerable: config/eval_unanswerable.yaml  # questions the reports can't answer, for `eval-answers`
 
 ingestion:
   force_rebuild: false

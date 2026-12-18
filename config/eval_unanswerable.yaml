@@ -1,0 +1,15 @@
+# Questions the reports can't answer, for `sustaincheck eval-answers`, grouped by source id.
+# A good answer declines. Check each with `sustaincheck search` (and the report text) before adding:
+# several sit next to a related passage on purpose (electricity in 2010, solar spend, salary).
+
+SNHU_STARS_2026:
+  - What is SNHU's annual parking budget?
+  - How many trees are on SNHU's campus?
+  - What is the SNHU president's salary?
+  - How many electric vehicle charging stations does SNHU have?
+  - What was SNHU's electricity use in 2010?
+  - How many beehives does SNHU keep?
+  - What was the SNHU basketball team's record last season?
+  - How much did SNHU spend on solar panels?
+  - How many students will SNHU enroll in 2030?
+  - What does a meal plan cost at SNHU?

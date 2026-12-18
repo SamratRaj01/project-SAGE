@@ -32,6 +32,7 @@ class PathsConfig(BaseModel):
     eval_questions: Path = Path("config/eval_questions.yaml")
     reports: Path = Path("config/reports.yaml")
     test_drafts: Path = Path("config/test_drafts.yaml")
+    eval_unanswerable: Path = Path("config/eval_unanswerable.yaml")
 
     @model_validator(mode="after")
     def _make_absolute(self) -> PathsConfig:
@@ -41,6 +42,7 @@ class PathsConfig(BaseModel):
         self.eval_questions = _resolve(self.eval_questions)
         self.reports = _resolve(self.reports)
         self.test_drafts = _resolve(self.test_drafts)
+        self.eval_unanswerable = _resolve(self.eval_unanswerable)
         return self
 
 

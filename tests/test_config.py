@@ -16,6 +16,7 @@ def test_paths_are_absolute_under_project_root():
     s = Settings(_env_file=None)
     assert s.paths.raw_dir.is_absolute()
     assert s.paths.raw_dir.is_relative_to(PROJECT_ROOT)
+    assert s.paths.eval_unanswerable == PROJECT_ROOT / "config" / "eval_unanswerable.yaml"
 
 
 def test_env_var_overrides_yaml(monkeypatch):
