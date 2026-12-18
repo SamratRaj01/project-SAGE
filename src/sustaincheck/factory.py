@@ -6,6 +6,7 @@ from sustaincheck.embeddings.embedder import SentenceTransformerEmbedder
 from sustaincheck.ingestion.chunker import DocumentChunker
 from sustaincheck.interfaces import Chunker, Embedder, LLMClient, Reranker, VectorStore
 from sustaincheck.llm.gemini import GeminiLLM
+from sustaincheck.qa.answerer import ReportAnswerer
 from sustaincheck.reranking.cross_encoder import CrossEncoderReranker
 from sustaincheck.retrieval.retriever import Retriever
 from sustaincheck.store.chroma_store import ChromaVectorStore
@@ -93,6 +94,17 @@ def build_verifier(
     settings: Settings, llm: LLMClient | None = None, retriever: Retriever | None = None
 ) -> ClaimVerifier:
     return ClaimVerifier(
+        llm or build_llm(settings),
+        retriever or build_retriever(settings),
+        settings.institution,
+        settings.verification.number_tolerance,
+    )
+
+
+def build_answerer(
+    settings: Settings, llm: LLMClient | None = None, retriever: Retriever | None = None
+) -> ReportAnswerer:
+    return ReportAnswerer(
         llm or build_llm(settings),
         retriever or build_retriever(settings),
         settings.institution,
