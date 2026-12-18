@@ -383,3 +383,42 @@ seeing the facts, so that row is optimistic; `sloppy` and `text` were never tune
 keeps the gain on short searches, but loses 2-3 points on passage snippets. The rules fit STARS forms;
 a report without "label: value" fields gets no facts and searches as before. Replaces the planned
 facts table for search; no unit or period is stored.
+
+### D-028 · Ask the reports: answers whose numbers are checked against quotes · 2026-12-17
+**Context:** Staff want a figure from the reports without opening the STARS PDF. Only the
+Sustainability team uses the tool, so no login (D-016). Spec:
+`docs/superpowers/specs/2026-12-17-report-qa-design.md`.
+**Decision:** `qa/answerer.py` follows the claim verifier (D-024): the question is searched as is
+(top 5 passages), one Gemini call returns citations (passage id + exact quote), the answer and
+`found`. Code checks that every quote is in the passage it names and that every number in the answer
+agrees (`numbers_agree`, 1% tolerance) with a number in a cited quote; allowed besides: a year equal
+to a cited report's year, a number the question itself contains. A kWh/GWh/... answer needs that
+unit in a quote. A rejected answer gets the reason and one retry; after two it is withheld ("This
+couldn't be answered from the reports with a quote that checks out."). `found: false` gives "The
+reports don't say." The quote lookup, STARS percent signs and the energy-unit check moved to
+`verification/evidence.py`, shared with the verifier (eval-claims unchanged: 44/44 found, 25/25
+caught, 1/19 false alarms, 43/44 same verdict). `sustaincheck ask`, `POST /api/ask`, an "Ask the
+reports" tab, and `sustaincheck eval-answers` with 10 questions STARS can't answer
+(`config/eval_unanswerable.yaml`, each checked absent by search and in the report text).
+**Evidence** (`eval-answers`, gemini-3.5-flash-lite; cited = the known value is in a cited quote):
+
+| Questions | First prompt: answered / cited | Final prompt: answered / cited |
+|---|---|---|
+| report (16) | 15 / 15 | 16 / 16 |
+| everyday (13) | 11 / 10 | 12 / 11 |
+| claim (8) | 8 / 8 | 8 / 8 |
+| short (68) | 63 / 54 | 67 / 58 |
+| sloppy (20) | 16 / 12 | 17 / 13 |
+| text (14) | 13 / 13 | 13 / 13 |
+| unanswerable (10), declined | 10 | 10 |
+| withheld by the checks | 9 | 1 |
+
+The first prompt lost 9 answers to the checks: the model cited the data block's tag instead of `p2`,
+or rounded 57.79 to 60. The prompt now names the ids and allows rounding by at most 1%; the
+"no ids in the answer" line was added after and rerun on `short` only (67 / 58, no ids in answers).
+**Consequences:** "Cited" undercounts: several misses are right answers to a different reading
+("STARS rating" -> Silver, not the 53.98 score; "on-campus students" -> "more than 3,000") or use
+a different copy of the value. Some known answers may be wrong in the eval file ("scope 1" expects
+2,670.08; the report's "Annual scope 1 GHG emissions" is 2,788.21): check before tuning. One passage
+set per question, no follow-ups; a question needing passages from far apart in the report can come
+back "not found". Each question costs one or two Gemini calls.

@@ -48,7 +48,7 @@ def section(x, y, s):
 
 # header + legend
 text(40, 44, "SustainCheck · pipeline overview", 20, "700")
-text(40, 64, "Status as of Dec 15 2026. Planned stages are dashed and marked *.", 12, fill=MUTED)
+text(40, 64, "Status as of Dec 17 2026. Planned stages are dashed and marked *.", 12, fill=MUTED)
 
 lx, ly = 790, 108
 section(lx, ly, "LEGEND")
@@ -156,13 +156,13 @@ text(COLS[1] + 78, 356, "top-k facts", 11, fill=MUTED)
 # 3 · serve
 cy = 540
 section(40, cy - 12, "3 · SERVE  ·  long-running, model loaded once")
-box(COLS[0], cy, BW, BH, ["Web UI", "React · draft check", "report search"])
+box(COLS[0], cy, BW, BH, ["Web UI", "React · draft check", "search · ask"])
 out.append(
-    f'<rect x="{COLS[2]}" y="{cy}" width="{COLS[4] + BW - COLS[2]}" height="{BH + 16}" rx="8" '
+    f'<rect x="{COLS[2]}" y="{cy}" width="{COLS[5] + BW - COLS[2]}" height="{BH + 16}" rx="8" '
     f'fill="{BOX_FILL}" stroke="{INK}" stroke-width="1.5"/>'
 )
 text(
-    (COLS[2] + COLS[4] + BW) / 2,
+    (COLS[2] + COLS[5] + BW) / 2,
     cy + BH + 6,
     "FastAPI · sustaincheck serve",
     13,
@@ -173,6 +173,14 @@ chip_y, chip_h = cy + 12, 34
 box(COLS[2] + 5, chip_y, 130, chip_h, ["POST /api/check"], rx=6)
 box(COLS[3] + 5, chip_y, 130, chip_h, ["POST /api/search"], rx=6)
 box(COLS[4] + 5, chip_y, 130, chip_h, ["GET /api/health"], rx=6)
+box(COLS[5] + 5, chip_y, 130, chip_h, ["POST /api/ask"], rx=6)
+text(
+    COLS[2],
+    cy + BH + 36,
+    "ask: retrieve passages → Gemini answer with quotes → quotes and numbers checked in code",
+    11,
+    fill=MUTED,
+)
 
 path([(COLS[0] + BW, cy + BH / 2), (COLS[2] - 4, cy + BH / 2)])
 mid = (COLS[0] + BW + COLS[2]) / 2
@@ -186,13 +194,14 @@ path([(COLS[2] + 70, chip_y), (COLS[2] + 70, gy), (COLS[0] + 70, gy), (COLS[0] +
 text(COLS[0] + 78, gy - 6, "draft text", 11, fill=MUTED)
 
 rx_ = COLS[6] + 70
-path([(rx_, by + BH), (rx_, cy + 40), (COLS[4] + BW + 4, cy + 40)])
-text(rx_ - 8, cy + 32, "verdicts + sources + rewrites", 11, fill=MUTED, anchor="end")
+path([(rx_, by + BH), (rx_, cy + 40), (COLS[5] + BW + 4, cy + 40)])
+text(rx_ - 8, cy - 8, "verdicts + sources + rewrites", 11, fill=MUTED, anchor="end")
 
 ARIA = (
     "SustainCheck pipeline: reports are parsed, chunked and embedded into a shared library; "
     "drafts are screened, claims extracted by an LLM, evidence retrieved from the library, "
-    "judged by an LLM, verified in code, and served through a FastAPI app to a React web UI."
+    "judged by an LLM, verified in code, and served through a FastAPI app to a React web UI, "
+    "which also answers questions from the reports with quotes checked in code."
 )
 
 

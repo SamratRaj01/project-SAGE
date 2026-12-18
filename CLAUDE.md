@@ -42,6 +42,8 @@ sustaincheck eval [--no-rerank] [--no-facts]   # sanity, self-retrieval, relevan
 sustaincheck eval-compare                # vector only vs reranker vs facts, per question kind, with timing
 sustaincheck check FILE|- [--extract-only] [--json]   # claims + verdicts for a draft (Gemini)
 sustaincheck eval-claims [--extract-only]   # config/test_drafts.yaml: found claims and verdicts
+sustaincheck ask "question" [--json]   # answer from the reports, quotes and numbers checked (Gemini)
+sustaincheck eval-answers [--kind K] [--source S]   # known-answer + unanswerable questions (paid)
 sustaincheck config                      # resolved settings
 sustaincheck serve [--host H] [--port P] # FastAPI on api.host:api.port; /docs for the UI
 make dev       # API + frontend (Vite :5173, proxies /api); Ctrl+C stops both
@@ -93,9 +95,13 @@ src/sustaincheck/
   llm/prompting.py          data_block: wraps untrusted text in a tag it can't close
   verification/verifier.py  ClaimVerifier: passages -> LLM verdict -> checks in code, one retry (D-024)
   verification/numbers.py   when a claim's number agrees with the report's
+  verification/evidence.py  quote -> Evidence, STARS percent signs, energy-unit check (shared)
+  qa/answerer.py            ReportAnswerer: passages -> LLM answer with quotes -> checks in code,
+                            one retry, else "not in the reports" (D-028)
   pipelines/check_draft.py  Pipeline 2 (draft -> CheckResult)
   evaluation/retrieval_checks.py
   evaluation/claim_checks.py  expected vs found claims and verdicts
+  evaluation/answer_checks.py  answered / cited / declined per kind of question
   api/app.py                create_app(retriever=None, llm=None): builds the retriever once in
                             lifespan, the LLM client per check, so search needs no key (D-025);
                             routes under /api (D-015), no static files, no CORS
@@ -103,6 +109,7 @@ frontend/src/               Vite + React + TS (D-015)
   api/                      the only code that calls fetch; types.ts mirrors schemas.py
   features/check/           CheckPage (container), useCheck, claim cards
   features/search/          SearchPage (container), hooks, presentational components
+  features/ask/             AskPage (container), useAsk, AskForm, AnswerCard
   components/               shared presentational pieces
 ```
 
@@ -127,10 +134,12 @@ Gotchas:
   Windows. `make dev` is `scripts/dev.py`, no bash needed. On macOS/Linux a repo path containing
   `:` breaks `python -m venv`: move the repo or pass `VENV=<path>`.
 
-- `check`, `/api/check` and `eval-claims` send text to Google (paid key) and cost money; `make test` never does.
+- `check`, `/api/check`, `ask`, `/api/ask`, `eval-claims` and `eval-answers` send text to Google (paid key) and cost money; `make test` never does.
   Unpublished drafts and internal reports need the Sustainability team's written permission first.
 - After changing a prompt or the checks in `verification/`, run `sustaincheck eval-claims` (~5 min).
   Baseline (D-027): 44/44 claims, 25/25 wrong claims caught, 1/19 false alarms.
+- After changing the answer prompt or `qa/`, run `sustaincheck eval-answers` (~150 calls). Baseline
+  (D-028): 119/139 known answers cited, 10/10 unanswerable declined, 1 withheld.
 - STARS percentages are already percentages: `0.2003864` means 0.2%, not 20%. Never scale by 100.
 
 ## Planned next (don't build ahead of the user asking)

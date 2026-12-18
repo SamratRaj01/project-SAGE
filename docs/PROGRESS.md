@@ -30,6 +30,7 @@ Newest first. Update at the end of each work session: what was done, what's next
 - [ ] Later: admin upload site. Every document must be marked (institution, title, date) and
   confirmed by a person before ingest; needs an access decision first (D-020)
 
+- [ ] Look at the Ask tab in a browser; check eval answers that look wrong ("scope 1" expects 2,670.08)
 - [ ] Typos in searches: 75% in the top 5 against 99% for clean short ones (D-027)
 - [ ] Re-ingest on every machine after merging `feature/fact-entries` (passages aren't re-embedded)
 
@@ -42,6 +43,14 @@ Newest first. Update at the end of each work session: what was done, what's next
   Samrat, so Google doesn't use the content to improve its products)
 
 ## Log
+
+### 2026-12-17
+- Ask the reports (D-028, branch `feature/report-qa`): `sustaincheck ask`, `POST /api/ask` and a
+  third tab. Answers cite the report's exact words; code checks every quote and number, one retry,
+  otherwise the answer is withheld. `eval-answers`: 119/139 known answers cited, 10/10 unanswerable
+  questions declined, 1 withheld. `eval-claims` unchanged after sharing the verifier's helpers.
+- The browser view of the new tab was not looked at (no browser connected); the API was checked end
+  to end through the Vite proxy.
 
 ### 2026-12-15
 - Short searches missed ("employees", "96% online"). Form fields are now indexed on their own and lift
