@@ -20,6 +20,7 @@ export const needsAFix: ClaimVerdict = {
       report_date: '2026-02-26',
       pages: [19, 20],
       quote: 'Percentage of departments: 82.76',
+      passage: 'Academic departments with sustainability research\nPercentage of departments: 82.76',
     },
   ],
   rewrite: 'About 83% of our departments',

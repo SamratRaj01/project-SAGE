@@ -34,6 +34,7 @@ export interface Evidence {
   report_date: string
   pages: number[]
   quote: string
+  passage: string
 }
 
 export interface ClaimVerdict {

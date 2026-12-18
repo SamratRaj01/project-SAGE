@@ -16,6 +16,7 @@ def _answer(text, *quotes):
             report_title="T",
             report_date=dt.date(2026, 2, 26),
             quote=q,
+            passage=q,
         )
         for q in quotes
     ]

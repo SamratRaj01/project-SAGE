@@ -12,6 +12,7 @@ EVIDENCE = Evidence(
     report_date=dt.date(2026, 2, 26),
     pages=[19],
     quote="82.758",
+    passage="Percentage: 82.758",
 )
 
 

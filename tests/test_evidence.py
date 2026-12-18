@@ -30,6 +30,7 @@ def test_find_evidence_returns_the_passage_text_span():
     assert e is not None
     assert (e.chunk_id, e.quote, e.pages) == ("R_chunk_3", "Total: 12,886.625", [12])
     assert (e.report_title, e.report_date) == ("STARS Report", dt.date(2026, 2, 26))
+    assert e.passage == PASSAGE.text
 
 
 def test_find_evidence_accepts_a_quote_with_added_percent_signs():

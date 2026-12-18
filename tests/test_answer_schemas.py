@@ -11,6 +11,7 @@ EVIDENCE = Evidence(
     report_title="STARS Report",
     report_date=dt.date(2026, 2, 26),
     quote="Total: 12,886.625",
+    passage="Intro.\nTotal: 12,886.625",
 )
 
 

@@ -148,6 +148,7 @@ class Evidence(BaseModel):
     report_date: dt.date
     pages: list[int] = []
     quote: str
+    passage: str
 
 
 class ClaimVerdict(BaseModel):

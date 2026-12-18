@@ -51,6 +51,8 @@ Newest first. Update at the end of each work session: what was done, what's next
   questions declined, 2 withheld. `eval-claims` unchanged after sharing the verifier's helpers.
 - The browser view of the new tab was not looked at (no browser connected); the API was checked end
   to end through the Vite proxy.
+- Sources open to their passage (D-029): click a source on a claim card or an answer to read the
+  whole passage, quote highlighted. The passage travels with the source; no extra calls.
 
 ### 2026-12-15
 - Short searches missed ("employees", "96% online"). Form fields are now indexed on their own and lift

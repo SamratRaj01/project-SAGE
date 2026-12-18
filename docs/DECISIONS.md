@@ -424,3 +424,13 @@ a different copy of the value. Some known answers may be wrong in the eval file 
 2,670.08; the report's "Annual scope 1 GHG emissions" is 2,788.21): check before tuning. One passage
 set per question, no follow-ups; a question needing passages from far apart in the report can come
 back "not found". Each question costs one or two Gemini calls.
+
+### D-029 · Sources carry their passage · 2026-12-17
+**Context:** a quote alone can hide its context (another year, a sub-total). The team wants to open
+the passage behind a source on a claim card or an Ask answer.
+**Decision:** `Evidence.passage` holds the body of the passage the quote was checked against, set
+in `find_evidence`. The shared `EvidenceItem` caption is a button that opens it, quote highlighted.
+**Alternatives:** fetch on click (`GET /api/chunks/{id}`): smaller responses, but chunk ids are
+positions, so after a re-ingest an old id can point at another passage.
+**Consequences:** ~1-2 KB more per source in API and `--json` output. No LLM change: the passage is
+added after the model replies. Spec: `docs/superpowers/specs/2026-12-17-source-passages-design.md`.

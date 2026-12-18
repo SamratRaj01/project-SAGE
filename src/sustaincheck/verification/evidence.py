@@ -39,4 +39,5 @@ def find_evidence(
         report_date=found.report_date,
         pages=found.pages,
         quote=found.text[slice(*span)],
+        passage=found.text,
     )

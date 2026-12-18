@@ -5,11 +5,44 @@
   font-size: 0.85rem;
 }
 
-.evidence figcaption {
+.toggle {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
   font-weight: 600;
   color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+}
+
+.toggle::before {
+  content: '▸ ';
+}
+
+.toggle[aria-expanded='true']::before {
+  content: '▾ ';
+}
+
+.toggle:hover {
+  color: var(--accent);
 }
 
 .evidence q {
   white-space: pre-wrap;
+}
+
+.passage {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  max-height: 16rem;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  white-space: pre-wrap;
+}
+
+.passage mark {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  color: inherit;
 }

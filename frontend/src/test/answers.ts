@@ -15,6 +15,7 @@ export const found: Answer = {
       report_date: '2026-02-26',
       pages: [88],
       quote: 'Total electricity consumption: 12,886.625',
+      passage: 'OP-5 Building Energy\nTotal electricity consumption: 12,886.625',
     },
   ],
 }

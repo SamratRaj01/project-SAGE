@@ -50,6 +50,7 @@ ANSWER = Answer(
             report_date=dt.date(2026, 2, 26),
             pages=[12],
             quote="Total electricity consumption:\n12,886.625",
+            passage="Total electricity consumption:\n12,886.625",
         )
     ],
 )
