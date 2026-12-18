@@ -174,3 +174,23 @@ def test_question_is_wrapped_as_data():
     assert "<question-" in llm.prompts[0]
     assert "How much electricity did SNHU use?" in llm.prompts[0]
     assert "[p2] SNHU | STARS Report | February 2026" in llm.prompts[0]
+
+
+def test_number_from_the_question_alone_is_not_confirmed():
+    bad = _draft("Yes, SNHU used 20,000 MWh.")
+    answer, _ = _ask(bad, bad, question="Did SNHU use 20,000 MWh of electricity?")
+    assert answer.text == WITHHELD
+
+
+@pytest.mark.parametrize(
+    "text", ["SNHU used under 100,000 MWh.", "SNHU used more than 2 MWh of electricity."]
+)
+def test_a_bound_far_from_the_report_is_rejected(text):
+    bad = _draft(text)
+    answer, _ = _ask(bad, bad)
+    assert answer.text == WITHHELD
+
+
+def test_a_bound_close_to_the_report_is_accepted():
+    answer, _ = _ask(_draft("SNHU used more than 12,000 MWh of electricity."))
+    assert answer.found

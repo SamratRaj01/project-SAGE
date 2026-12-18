@@ -402,20 +402,22 @@ reports" tab, and `sustaincheck eval-answers` with 10 questions STARS can't answ
 (`config/eval_unanswerable.yaml`, each checked absent by search and in the report text).
 **Evidence** (`eval-answers`, gemini-3.5-flash-lite; cited = the known value is in a cited quote):
 
-| Questions | First prompt: answered / cited | Final prompt: answered / cited |
+| Questions | First prompt: answered / cited | Final: answered / cited |
 |---|---|---|
 | report (16) | 15 / 15 | 16 / 16 |
-| everyday (13) | 11 / 10 | 12 / 11 |
+| everyday (13) | 11 / 10 | 12 / 10 |
 | claim (8) | 8 / 8 | 8 / 8 |
-| short (68) | 63 / 54 | 67 / 58 |
-| sloppy (20) | 16 / 12 | 17 / 13 |
-| text (14) | 13 / 13 | 13 / 13 |
+| short (68) | 63 / 54 | 66 / 57 |
+| sloppy (20) | 16 / 12 | 16 / 14 |
+| text (14) | 13 / 13 | 14 / 14 |
 | unanswerable (10), declined | 10 | 10 |
-| withheld by the checks | 9 | 1 |
+| withheld by the checks | 9 | 2 |
 
 The first prompt lost 9 answers to the checks: the model cited the data block's tag instead of `p2`,
-or rounded 57.79 to 60. The prompt now names the ids and allows rounding by at most 1%; the
-"no ids in the answer" line was added after and rerun on `short` only (67 / 58, no ids in answers).
+or rounded 57.79 to 60. The prompt now names the ids, allows rounding by at most 1% and keeps ids
+out of the answer. After review, two holes in the number check were closed: a number from the
+question is accepted only beside a number from a quote ("Is it 90%?" -> "Yes, 90%" is withheld), and
+a bound ("under 100,000") must be within 10% of the quoted value. "Final" is the run after both.
 **Consequences:** "Cited" undercounts: several misses are right answers to a different reading
 ("STARS rating" -> Silver, not the 53.98 score; "on-campus students" -> "more than 3,000") or use
 a different copy of the value. Some known answers may be wrong in the eval file ("scope 1" expects

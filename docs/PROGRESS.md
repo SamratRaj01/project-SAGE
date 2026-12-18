@@ -48,7 +48,7 @@ Newest first. Update at the end of each work session: what was done, what's next
 - Ask the reports (D-028, branch `feature/report-qa`): `sustaincheck ask`, `POST /api/ask` and a
   third tab. Answers cite the report's exact words; code checks every quote and number, one retry,
   otherwise the answer is withheld. `eval-answers`: 119/139 known answers cited, 10/10 unanswerable
-  questions declined, 1 withheld. `eval-claims` unchanged after sharing the verifier's helpers.
+  questions declined, 2 withheld. `eval-claims` unchanged after sharing the verifier's helpers.
 - The browser view of the new tab was not looked at (no browser connected); the API was checked end
   to end through the Vite proxy.
 
