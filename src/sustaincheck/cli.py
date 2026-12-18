@@ -9,7 +9,7 @@ import typer
 from sustaincheck.config import Settings, get_settings, without_facts, without_reranking
 from sustaincheck.interfaces import LLMError
 from sustaincheck.logging_setup import setup_logging
-from sustaincheck.schemas import ClaimVerdict
+from sustaincheck.schemas import ClaimVerdict, Evidence
 
 app = typer.Typer(
     help="SustainCheck: build the report library and search it.", no_args_is_help=True
@@ -278,11 +278,37 @@ def _print_verdict(v: ClaimVerdict) -> None:
     reason = f" ({v.reason.replace('_', ' ')})" if v.reason else ""
     typer.echo(f"   {VERDICT_LABELS[v.verdict]}{reason}  {v.explanation}".rstrip())
     for e in v.evidence:
-        pages = f", p. {', '.join(map(str, e.pages))}" if e.pages else ""
-        typer.echo(f"   source: {e.report_title}, {e.report_date}{pages}")
-        typer.echo(f'   quote: "{" ".join(e.quote.split())}"')
+        _print_evidence(e, "   ")
     if v.rewrite:
         typer.echo(f"   suggested: {v.rewrite}")
+
+
+def _print_evidence(e: Evidence, indent: str) -> None:
+    pages = f", p. {', '.join(map(str, e.pages))}" if e.pages else ""
+    typer.echo(f"{indent}source: {e.report_title}, {e.report_date}{pages}")
+    typer.echo(f'{indent}quote: "{" ".join(e.quote.split())}"')
+
+
+@app.command()
+def ask(
+    question: Annotated[str, typer.Argument(help="Question about the reports.")],
+    as_json: Annotated[bool, typer.Option("--json", help="Print the full result.")] = False,
+) -> None:
+    """Answer a question from the report library, citing the report's exact words."""
+    from sustaincheck.factory import build_answerer
+
+    try:
+        answer = build_answerer(get_settings()).answer(question)
+    except (ValueError, LLMError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+
+    if as_json:
+        typer.echo(answer.model_dump_json(indent=2))
+        return
+    typer.echo(answer.text)
+    for e in answer.evidence:
+        _print_evidence(e, "")
 
 
 @app.command(name="eval-claims")

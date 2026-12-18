@@ -8,11 +8,19 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request
 from sustaincheck import __version__
 from sustaincheck.claims.draft import DraftError
 from sustaincheck.config import get_settings
-from sustaincheck.factory import build_extractor, build_llm, build_retriever, build_verifier
+from sustaincheck.factory import (
+    build_answerer,
+    build_extractor,
+    build_llm,
+    build_retriever,
+    build_verifier,
+)
 from sustaincheck.interfaces import LLMClient, LLMError
 from sustaincheck.pipelines.check_draft import check_draft
 from sustaincheck.retrieval.retriever import Retriever
 from sustaincheck.schemas import (
+    Answer,
+    AskRequest,
     CheckRequest,
     CheckResult,
     HealthResponse,
@@ -44,23 +52,37 @@ def create_app(retriever: Retriever | None = None, llm: LLMClient | None = None)
         except ValueError as e:
             raise HTTPException(status_code=422, detail=str(e)) from e
 
-    @router.post("/check")
-    def check(body: CheckRequest, request: Request) -> CheckResult:
-        settings, retriever = get_settings(), request.app.state.retriever
+    def llm_for(retriever: Retriever) -> LLMClient:
         if not retriever.store.count():
             # every claim would come back as "no source found"
             detail = "The report library is empty. Run `sustaincheck ingest` first."
             raise HTTPException(status_code=503, detail=detail)
         try:
             # built per request, so search works without an API key
-            client = llm or build_llm(settings)
+            return llm or build_llm(get_settings())
         except ValueError as e:
             raise HTTPException(status_code=503, detail=str(e)) from e
+
+    @router.post("/check")
+    def check(body: CheckRequest, request: Request) -> CheckResult:
+        settings, retriever = get_settings(), request.app.state.retriever
+        client = llm_for(retriever)
         extractor = build_extractor(settings, client)
         verifier = build_verifier(settings, client, retriever)
         try:
             return check_draft(body.text, extractor, settings.checking.max_words, verifier)
         except DraftError as e:
+            raise HTTPException(status_code=422, detail=str(e)) from e
+        except LLMError as e:
+            raise HTTPException(status_code=502, detail=str(e)) from e
+
+    @router.post("/ask")
+    def ask(body: AskRequest, request: Request) -> Answer:
+        settings, retriever = get_settings(), request.app.state.retriever
+        answerer = build_answerer(settings, llm_for(retriever), retriever)
+        try:
+            return answerer.answer(body.question)
+        except ValueError as e:
             raise HTTPException(status_code=422, detail=str(e)) from e
         except LLMError as e:
             raise HTTPException(status_code=502, detail=str(e)) from e

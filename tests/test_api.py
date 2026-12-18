@@ -3,8 +3,9 @@ from fastapi.testclient import TestClient
 
 from sustaincheck.api.app import create_app
 from sustaincheck.interfaces import LLMError
+from sustaincheck.qa.answerer import NOT_FOUND
 from sustaincheck.retrieval.retriever import Retriever
-from sustaincheck.schemas import CheckResult, ExtractedClaims
+from sustaincheck.schemas import Answer, CheckResult, ExtractedClaims
 
 
 @pytest.fixture
@@ -116,4 +117,57 @@ def test_search_works_without_an_api_key_and_check_explains(client, monkeypatch)
     monkeypatch.setattr("sustaincheck.api.app.build_llm", no_key)
     assert client.post("/api/search", json={"query": "x"}).status_code == 200
     res = client.post("/api/check", json={"text": DRAFT})
+    assert (res.status_code, res.json()["detail"]) == (503, "No Gemini API key.")
+
+
+QUESTION = "What overall STARS score did SNHU get?"
+
+
+class ScriptedAnswer:
+    model = "scripted"
+
+    def complete(self, *, system, user, schema):
+        return schema(citations=[], answer="", found=False)
+
+
+@pytest.fixture
+def post_ask(retriever, store, fake_embedder, make_chunks):
+    def post(question, llm, library=True):
+        if library:
+            chunks = make_chunks("a", ["a text"])
+            store.replace_source(chunks, fake_embedder.embed_documents(["a text"]))
+        with TestClient(create_app(retriever, llm)) as c:
+            return c.post("/api/ask", json={"question": question})
+
+    return post
+
+
+def test_ask_returns_an_answer(post_ask):
+    res = post_ask(QUESTION, ScriptedAnswer())
+    assert res.status_code == 200
+    answer = Answer.model_validate(res.json())
+    assert (answer.found, answer.text, answer.question) == (False, NOT_FOUND, QUESTION)
+
+
+@pytest.mark.parametrize("question", ["", "   ", "x" * 1001])
+def test_ask_refuses_a_bad_question(post_ask, question):
+    assert post_ask(question, FailingLLM()).status_code == 422
+
+
+def test_ask_passes_on_the_llm_error(post_ask):
+    res = post_ask(QUESTION, FailingLLM())
+    assert (res.status_code, res.json()["detail"]) == (502, "usage limit reached")
+
+
+def test_ask_refuses_an_empty_library(post_ask):
+    res = post_ask(QUESTION, ScriptedAnswer(), library=False)
+    assert res.status_code == 503 and "sustaincheck ingest" in res.json()["detail"]
+
+
+def test_ask_explains_a_missing_api_key(client, monkeypatch):
+    def no_key(settings):
+        raise ValueError("No Gemini API key.")
+
+    monkeypatch.setattr("sustaincheck.api.app.build_llm", no_key)
+    res = client.post("/api/ask", json={"question": QUESTION})
     assert (res.status_code, res.json()["detail"]) == (503, "No Gemini API key.")
